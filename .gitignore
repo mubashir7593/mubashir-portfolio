@@ -24,6 +24,48 @@
 .DS_Store
 *.pem
 
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+ 
+# Next.js
+/.next/
+/out/
+/build
+
+# Production
+/dist
+
+# Environment variables - secrets
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Misc
+*.pem
+
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -32,10 +74,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-
+.evn.local
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+# AI coding tool files
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

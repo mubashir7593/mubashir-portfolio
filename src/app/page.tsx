@@ -1,70 +1,71 @@
 
-const skills = [
-  {
-    category: "Data Science",
-    description: "Working with data, analysis and visualization.",
-    items: ["Python", "NumPy", "Pandas", "Matplotlib", "Seaborn", "Data Cleaning", "Data Analysis", "Data Visualization", "Statistics", "SQL"],
-  },
-  {
-    category: "Artificial Intelligence & Machine Learning",
-    description: "Learning to build intelligent and predictive systems.",
-    items: ["Machine Learning", "Scikit-learn", "Model Training", "Classification", "Prediction", "Jupyter Notebook", "Google Colab"],
-  },
-  {
-    category: "Web Development",
-    description: "Building responsive and practical web applications.",
-    items: ["HTML", "CSS", "JavaScript", "React", "Next.js", "Node.js", "MongoDB", "Git & GitHub"],
-  },
-];
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
-const projects = [
-  {
-    number: "01",
-    title: "Plant Disease Detection",
-    category: "Artificial Intelligence",
-    status: "In Progress",
-    description:
-      "An AI-based project designed to identify plant diseases from leaf images using image classification and machine learning techniques.",
-    technologies: ["Python", "Machine Learning", "Image Classification"],
-  },
-  {
-    number: "02",
-    title: "Data Cleaning & Analysis",
-    category: "Data Science",
-    status: "Learning Project",
-    description:
-      "A practical data science project focused on handling missing values, identifying outliers, cleaning datasets and discovering useful patterns.",
-    technologies: ["Python", "Pandas", "NumPy", "Matplotlib"],
-  },
-  {
-    number: "03",
-    title: "Machine Learning Prediction",
-    category: "Machine Learning",
-    status: "Planned",
-    description:
-      "A predictive machine learning project covering data preprocessing, model training, evaluation and making predictions.",
-    technologies: ["Python", "Scikit-learn", "Jupyter"],
-  },
-  {
-    number: "04",
-    title: "Portfolio Website",
-    category: "Web Development",
-    status: "In Progress",
-    description:
-      "A personal portfolio website showcasing my education, technical skills, learning journey and projects.",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
-  },
-];
+const defaultAbout =
+  "I'm a Computer Science student interested in Data Science, Artificial Intelligence, Machine Learning and Web Development. I enjoy learning new technologies and building practical solutions.";
 
-const education = [
-  {
-    degree: "BS Computer Science",
-    institute: "FG Degree College, Lahore",
-    detail: "Currently studying — 3rd Semester",
-  },
-];
+async function HomeContent() {
+  await connection();
 
-export default function Home() {
+  const supabase = await createClient();
+
+  const [
+    settingsResult,
+    skillsResult,
+    projectsResult,
+    educationResult,
+    experienceResult,
+  ] = await Promise.all([
+    supabase.from("site_settings").select("*"),
+    supabase.from("skills").select("*").order("sort_order"),
+    supabase
+      .from("projects")
+      .select("*")
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
+    supabase.from("education").select("*").order("sort_order"),
+    supabase.from("experience").select("*").order("sort_order"),
+  ]);
+
+  const settings = (settingsResult.data || []).reduce(
+    (acc, item) => {
+      acc[item.key] = item.value;
+      return acc;
+    },
+    {} as Record<string, string>
+  );
+
+  const skills = skillsResult.data || [];
+  const projects = projectsResult.data || [];
+  const education = educationResult.data || [];
+  const experience = experienceResult.data || [];
+
+  const skillGroups = skills.reduce(
+    (groups, skill) => {
+      const category = skill.category || "Other";
+
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+
+      groups[category].push(skill);
+      return groups;
+    },
+    {} as Record<string, typeof skills>
+  );
+
+  const name = settings.site_name || "Muhammad Mubashir Irshad";
+  const email = settings.contact_email || "";
+  const heroTitle =
+    settings.hero_title || `Hi, I'm ${name}.`;
+  const heroDescription =
+    settings.hero_description ||
+    "I am a Computer Science student interested in exploring data, developing intelligent solutions and building useful web applications.";
+  const aboutDescription =
+    settings.about_description || defaultAbout;
+
   return (
     <main>
       <header className="site-header">
@@ -87,10 +88,14 @@ export default function Home() {
       <section className="hero section" id="home">
         <div className="container hero-grid">
           <div className="hero-content">
-            <span className="eyebrow">BSCS STUDENT · TECH ENTHUSIAST</span>
+            <span className="eyebrow">
+              BSCS STUDENT · TECH ENTHUSIAST
+            </span>
 
             <h1>
-              Hi, I'm <span className="text-blue">Muhammad Mubashir Irshad.</span>
+              {heroTitle.split(name)[0]}
+              <span className="text-blue">{name}</span>
+              {heroTitle.split(name).slice(1).join(name)}
             </h1>
 
             <h2>
@@ -102,10 +107,7 @@ export default function Home() {
             </h2>
 
             <p className="hero-description">
-              I am a Computer Science student interested in exploring data,
-              developing intelligent solutions and building useful web
-              applications. My main focus is Data Science, Artificial
-              Intelligence and Machine Learning, alongside Web Development.
+              {heroDescription}
             </p>
 
             <div className="hero-buttons">
@@ -125,7 +127,7 @@ export default function Home() {
 
           <div className="hero-card">
             <div className="profile-initials">MI</div>
-            <h3>Mubashir Irshad</h3>
+            <h3>{name}</h3>
             <p>Computer Science Student</p>
 
             <div className="card-divider"></div>
@@ -157,44 +159,25 @@ export default function Home() {
                 <span className="text-blue"> meaningful insights.</span>
               </h3>
 
-              <p>
-                I'm Muhammad Mubashir Irshad, a BS Computer Science student
-                currently in my third semester. I am developing my skills in
-                Data Science, Python programming, data analysis and
-                visualization.
-              </p>
-
-              <p>
-                I am also exploring Artificial Intelligence and Machine
-                Learning to understand how intelligent systems learn from data
-                and solve real-world problems.
-              </p>
-
-              <p>
-                Alongside these fields, I work on Web Development using
-                technologies such as HTML, CSS, JavaScript, React and Next.js.
-                I enjoy combining programming and problem-solving to create
-                practical projects.
-              </p>
+              <p>{aboutDescription}</p>
             </div>
 
             <div className="about-details">
               <div className="detail-item">
                 <span className="detail-label">Name</span>
-                <strong>Muhammad Mubashir Irshad</strong>
+                <strong>{name}</strong>
               </div>
+
               <div className="detail-item">
                 <span className="detail-label">Education</span>
                 <strong>BS Computer Science</strong>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">Current Semester</span>
-                <strong>3rd Semester</strong>
-              </div>
+
               <div className="detail-item">
                 <span className="detail-label">Primary Interests</span>
                 <strong>Data Science, AI & ML</strong>
               </div>
+
               <div className="detail-item">
                 <span className="detail-label">Additional Interest</span>
                 <strong>Web Development</strong>
@@ -213,25 +196,36 @@ export default function Home() {
           </div>
 
           <div className="skills-grid">
-            {skills.map((group) => (
-              <article className="skill-card" key={group.category}>
+            {Object.entries(skillGroups).map(([category, items]) => (
+              <article className="skill-card" key={category}>
                 <div className="skill-icon">
-                  {group.category === "Data Science"
+                  {category === "Data Science"
                     ? "DS"
-                    : group.category === "Web Development"
-                    ? "WD"
-                    : "AI"}
+                    : category.toLowerCase().includes("web")
+                      ? "WD"
+                      : category.toLowerCase().includes("ai")
+                        ? "AI"
+                        : "SK"}
                 </div>
-                <h3>{group.category}</h3>
-                <p>{group.description}</p>
+
+                <h3>{category}</h3>
+                <p>Skills and technologies I am learning and practicing.</p>
+
                 <div className="skill-tags">
-                  {group.items.map((item) => (
-                    <span key={item}>{item}</span>
+                  {items.map((skill) => (
+                    <span key={skill.id}>{skill.name}</span>
                   ))}
                 </div>
               </article>
             ))}
           </div>
+
+          {skills.length === 0 && (
+            <p className="text-center text-secondary">
+              Skills will appear here soon.
+            </p>
+          )}
+
           <p className="skills-note">
             Skills represent my current learning and practical experience.
           </p>
@@ -243,28 +237,55 @@ export default function Home() {
           <div className="section-heading">
             <span className="eyebrow">MY RECENT WORK</span>
             <h2>Featured <span className="text-blue">Projects</span></h2>
-            <p>Some projects I am building, learning from or planning.</p>
+            <p>Projects I am building and learning from.</p>
           </div>
 
           <div className="projects-grid">
-            {projects.map((project) => (
-              <article className="project-card" key={project.number}>
-                <div className="project-top">
-                  <span className="project-number">{project.number}</span>
-                  <span className="project-status">{project.status}</span>
-                </div>
+            {projects.filter((project) => project.featured).length > 0
+              ? projects
+                  .filter((project) => project.featured)
+                  .map((project) => (
+                    <article className="project-card" key={project.id}>
+                      <div className="project-top">
+                        <span className="project-number">PROJECT</span>
+                        <span className="project-status">
+                          {project.status || "In Progress"}
+                        </span>
+                      </div>
 
-                <span className="project-category">{project.category}</span>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
+                      <span className="project-category">
+                        {project.category}
+                      </span>
 
-                <div className="project-tags">
-                  {project.technologies.map((technology) => (
-                    <span key={technology}>{technology}</span>
-                  ))}
-                </div>
-              </article>
-            ))}
+                      <h3>{project.title}</h3>
+                      <p>{project.description}</p>
+
+                      <div className="project-tags">
+                        {(project.technologies || []).map((technology: string) => (
+                          <span key={technology}>{technology}</span>
+                        ))}
+                      </div>
+
+                      <div className="d-flex gap-3 mt-3">
+                        {project.github_url && (
+                          <a href={project.github_url} target="_blank" rel="noreferrer">
+                            GitHub <i className="bi bi-arrow-up-right" />
+                          </a>
+                        )}
+
+                        {project.live_url && (
+                          <a href={project.live_url} target="_blank" rel="noreferrer">
+                            Live Demo <i className="bi bi-arrow-up-right" />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  ))
+              : (
+                <p className="text-secondary">
+                  Featured projects will appear here soon.
+                </p>
+              )}
           </div>
         </div>
       </section>
@@ -279,16 +300,60 @@ export default function Home() {
 
           <div className="education-list">
             {education.map((item) => (
-              <div className="education-card" key={item.degree}>
+              <div className="education-card" key={item.id}>
                 <div className="education-icon">ED</div>
                 <div>
-                  <span className="education-label">CURRENT EDUCATION</span>
+                  <span className="education-label">EDUCATION</span>
                   <h3>{item.degree}</h3>
-                  <p>{item.institute}</p>
-                  <span className="education-detail">{item.detail}</span>
+                  <p>{item.institution}</p>
+                  {item.location && <p>{item.location}</p>}
+                  <span className="education-detail">
+                    {item.start_date || ""}
+                    {item.start_date && item.end_date ? " - " : ""}
+                    {item.current ? "Present" : item.end_date || ""}
+                  </span>
+                  {item.description && <p>{item.description}</p>}
                 </div>
               </div>
             ))}
+
+            {education.length === 0 && (
+              <p className="text-secondary">Education details will appear here soon.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="experience">
+        <div className="container">
+          <div className="section-heading">
+            <span className="eyebrow">MY JOURNEY</span>
+            <h2>Experience & <span className="text-blue">Activities</span></h2>
+            <p>My practical and professional experience.</p>
+          </div>
+
+          <div className="education-list">
+            {experience.map((item) => (
+              <div className="education-card" key={item.id}>
+                <div className="education-icon">EX</div>
+                <div>
+                  <span className="education-label">EXPERIENCE</span>
+                  <h3>{item.role}</h3>
+                  <p>{item.company}</p>
+                  {item.location && <p>{item.location}</p>}
+                  <span className="education-detail">
+                    {item.start_date || ""}
+                    {item.start_date && item.end_date ? " - " : ""}
+                    {item.current ? "Present" : item.end_date || ""}
+                  </span>
+                  {item.description && <p>{item.description}</p>}
+                </div>
+              </div>
+            ))}
+
+            {experience.length === 0 && (
+              <p className="text-secondary">Experience details will appear here soon.</p>
+            )}
           </div>
         </div>
       </section>
@@ -298,20 +363,16 @@ export default function Home() {
           <span className="eyebrow">LET'S CONNECT</span>
           <h2>Have a project or an idea?</h2>
           <p>
-            I am always interested in learning, collaborating and discussing
-            ideas related to Data Science, AI, Machine Learning and Web
-            Development.
+            I am interested in learning, collaborating and discussing ideas
+            related to Data Science, AI, Machine Learning and Web Development.
           </p>
 
           <a
-            href="mailto:your-email@example.com"
+            href={email ? `mailto:${email}` : "#"}
             className="button button-primary"
           >
             Get In Touch
           </a>
-          <p className="email-note">
-            Replace the email address in this button with your real email.
-          </p>
         </div>
       </section>
 
@@ -320,10 +381,24 @@ export default function Home() {
           <a href="#home" className="logo">
             Mubashir<span>.</span>
           </a>
-          <p>© 2026 Muhammad Mubashir Irshad. All rights reserved.</p>
+          <p>© 2026 {name}. All rights reserved.</p>
           <a href="#home" className="back-top">Back to top ↑</a>
         </div>
       </footer>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-vh-100 d-flex justify-content-center align-items-center">
+          Loading portfolio...
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
