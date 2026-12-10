@@ -28,6 +28,13 @@ async function HomeContent() {
     supabase.from("education").select("*").order("sort_order"),
     supabase.from("experience").select("*").order("sort_order"),
   ]);
+  type SkillRow = {
+  id: string;
+  name: string;
+  category: string | null;
+  level?: string | null;
+  sort_order?: number | null;
+};
 
   const settings = (settingsResult.data || []).reduce(
     (acc, item) => {
@@ -37,24 +44,24 @@ async function HomeContent() {
     {} as Record<string, string>
   );
 
-  const skills = skillsResult.data || [];
+  const skills = (skillsResult.data ?? []) as SkillRow[];
   const projects = projectsResult.data || [];
   const education = educationResult.data || [];
   const experience = experienceResult.data || [];
 
-  const skillGroups = skills.reduce(
-    (groups, skill) => {
-      const category = skill.category || "Other";
+ const skillGroups = skills.reduce<Record<string, SkillRow[]>>(
+  (groups, skill) => {
+    const category = skill.category || "Other";
 
-      if (!groups[category]) {
-        groups[category] = [];
-      }
+    if (!groups[category]) {
+      groups[category] = [];
+    }
 
-      groups[category].push(skill);
-      return groups;
-    },
-    {} as Record<string, typeof skills>
-  );
+    groups[category].push(skill);
+    return groups;
+  },
+  {}
+);
 
   const name = settings.site_name || "Muhammad Mubashir Irshad";
   const email = settings.contact_email || "";
