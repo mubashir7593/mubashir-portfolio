@@ -8,7 +8,7 @@ import {
   updateProject,
   deleteProject,
 } from "./actions";
-
+import { createClient } from "@/lib/supabase/client";
 type Project = {
   id: string;
   title: string;
@@ -48,6 +48,11 @@ export default function ProjectsManager({
   fetchError: string;
 }) {
   const router = useRouter();
+  const supabase = createClient();
+
+const [selectedImage, setSelectedImage] = useState<File | null>(null);
+const [imagePreview, setImagePreview] = useState("");
+const [uploadingImage, setUploadingImage] = useState(false);
 
   const [projects, setProjects] = useState(initialProjects);
   const [form, setForm] = useState(emptyForm);
@@ -102,6 +107,64 @@ export default function ProjectsManager({
             : value,
     }));
   }
+  async function handleImageUpload() {
+  if (!selectedImage) {
+    setMessage("Please select an image first.");
+    setMessageType("danger");
+    return;
+  }
+
+  if (selectedImage.size > 5 * 1024 * 1024) {
+    setMessage("Image size must be less than 5MB.");
+    setMessageType("danger");
+    return;
+  }
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(selectedImage.type)) {
+    setMessage("Only JPG, PNG and WebP images are allowed.");
+    setMessageType("danger");
+    return;
+  }
+
+  setUploadingImage(true);
+  setMessage("");
+
+  try {
+    const fileExt = selectedImage.name.split(".").pop()?.toLowerCase() || "jpg";
+    const fileName = `${crypto.randomUUID()}.${fileExt}`;
+    const filePath = `projects/${fileName}`;
+
+    const { error } = await supabase.storage
+      .from("portfolio-images")
+      .upload(filePath, selectedImage, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+      .from("portfolio-images")
+      .getPublicUrl(filePath);
+
+    setForm((previous) => ({
+      ...previous,
+      image_url: data.publicUrl,
+    }));
+
+    setMessage("Image uploaded successfully!");
+    setMessageType("success");
+  } catch (error) {
+    setMessage(
+      error instanceof Error ? error.message : "Image upload failed."
+    );
+    setMessageType("danger");
+  } finally {
+    setUploadingImage(false);
+  }
+}
 
   function resetForm() {
     setForm(emptyForm);
@@ -391,17 +454,60 @@ export default function ProjectsManager({
                 </small>
               </div>
 
-              <div className="col-12">
-                <label className="form-label fw-semibold">Image URL</label>
-                <input
-                  className="form-control"
-                  type="url"
-                  name="image_url"
-                  value={form.image_url}
-                  onChange={updateField}
-                  placeholder="https://example.com/image.png"
-                />
-              </div>
+             <div className="col-12">
+  <label className="form-label fw-semibold">
+    Project Image
+  </label>
+
+  <input
+    className="form-control"
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+
+      if (file) {
+        setSelectedImage(file);
+        setImagePreview(URL.createObjectURL(file));
+      }
+    }}
+  />
+
+  <small className="text-secondary">
+    JPG, PNG or WebP. Maximum size 5MB.
+  </small>
+
+  {imagePreview && (
+    <div className="mt-3">
+      <img
+        src={imagePreview}
+        alt="Selected project preview"
+        style={{
+          width: "220px",
+          height: "130px",
+          objectFit: "cover",
+          borderRadius: "10px",
+        }}
+      />
+    </div>
+  )}
+
+  <button
+    type="button"
+    className="btn btn-outline-primary mt-3"
+    onClick={handleImageUpload}
+    disabled={!selectedImage || uploadingImage}
+  >
+    {uploadingImage ? "Uploading..." : "Upload Image"}
+  </button>
+
+  {form.image_url && (
+    <div className="text-success small mt-2">
+      <i className="bi bi-check-circle me-1"></i>
+      Image uploaded successfully.
+    </div>
+  )}
+</div>
 
               <div className="col-12 col-md-6">
                 <label className="form-label fw-semibold">GitHub URL</label>
