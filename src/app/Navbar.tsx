@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 
+// Navbar component ki props
 type NavbarProps = {
   siteName?: string;
   navLabels?: {
@@ -17,13 +18,16 @@ type NavbarProps = {
 };
 
 export default function Navbar({
-  siteName = "mubashir",
+  siteName = "Muhammad Mubashir",
   navLabels = {},
 }: NavbarProps) {
+  // Mobile menu open/close state
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const brandName = siteName.split(" ")[0].toLowerCase();
+  // Full name display hoga, sirf pehla word nahi
+  const brandName = siteName.trim() || "Muhammad Mubashir";
 
+  // Navbar ke links
   const navItems = [
     { label: navLabels.home || "Home", href: "#home" },
     { label: navLabels.about || "About", href: "#about" },
@@ -37,6 +41,7 @@ export default function Navbar({
     <header className="modern-header">
       <nav className="modern-nav container">
 
+        {/* Website ka brand name */}
         <a
           href="#home"
           className="modern-logo"
@@ -45,6 +50,7 @@ export default function Navbar({
           {brandName}<span>.</span>
         </a>
 
+        {/* Desktop aur mobile navigation links */}
         <div className={`modern-nav-links ${menuOpen ? "menu-open" : ""}`}>
           {navItems.map((item) => (
             <a
@@ -56,6 +62,7 @@ export default function Navbar({
             </a>
           ))}
 
+          {/* Contact button */}
           <a
             href="#contact"
             className="modern-nav-cta"
@@ -65,11 +72,14 @@ export default function Navbar({
           </a>
         </div>
 
+        {/* Mobile menu toggle button */}
         <button
           type="button"
           className={`modern-menu-toggle ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            menuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           aria-expanded={menuOpen}
         >
           <span />

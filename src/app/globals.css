@@ -2770,3 +2770,137 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   34. REFINED TYPOGRAPHY
+   Headings aur text ko softer, elegant look dena
+========================================================= */
+
+/* Global heading weight */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+/* Navbar brand */
+.modern-logo {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.8px;
+}
+
+/* Navbar links */
+.modern-nav-links > a {
+  font-weight: 500;
+}
+
+/* Navbar CTA */
+.modern-nav-links .modern-nav-cta {
+  font-weight: 600;
+}
+
+/* Hero main heading */
+.hero-modern-content h1 {
+  font-weight: 650;
+  letter-spacing: -3px;
+}
+
+/* Hero description */
+.hero-modern-description {
+  font-weight: 400;
+}
+
+.hero-modern-description strong {
+  font-weight: 600;
+}
+
+/* Hero buttons */
+.hero-btn-primary,
+.hero-btn-secondary {
+  font-weight: 600;
+}
+
+/* Hero profile card */
+.hero-monogram {
+  font-weight: 600;
+}
+
+.hero-profile-details h2 {
+  font-weight: 600;
+}
+
+/* About section */
+.about-modern-title h2 {
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.about-modern-content .about-modern-lead {
+  font-weight: 400;
+}
+
+/* Skills section */
+.skills-modern-heading h2 {
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.skills-modern-card h3 {
+  font-weight: 600;
+}
+
+/* Projects section */
+.projects-modern-heading h2 {
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.projects-modern-info h3 {
+  font-weight: 600;
+}
+
+/* Education and experience */
+.journey-modern-heading h2 {
+  font-weight: 600;
+  letter-spacing: -2px;
+}
+
+.journey-column-heading h3,
+.journey-item h4 {
+  font-weight: 600;
+}
+
+/* Contact section */
+.contact-modern-info h2 {
+  font-weight: 600;
+  letter-spacing: -2.5px;
+}
+
+/* Footer */
+.footer-logo {
+  font-weight: 600;
+}
+
+.footer-connect h3 {
+  font-weight: 600;
+}
+
+/* Mobile heading adjustments */
+@media (max-width: 600px) {
+  .hero-modern-content h1 {
+    font-weight: 600;
+    letter-spacing: -2px;
+  }
+
+  .about-modern-title h2,
+  .skills-modern-heading h2,
+  .projects-modern-heading h2,
+  .journey-modern-heading h2 {
+    letter-spacing: -1.5px;
+  }
+}
