@@ -127,7 +127,17 @@ const [uploadingImage, setUploadingImage] = useState(false);
     setMessageType("danger");
     return;
   }
+const { data: { user }, error: authError } =
+  await supabase.auth.getUser();
 
+console.log("Logged-in user:", user);
+console.log("Auth error:", authError);
+
+if (!user) {
+  setMessage("Please login to admin dashboard again.");
+  setMessageType("danger");
+  return;
+}
   setUploadingImage(true);
   setMessage("");
 
