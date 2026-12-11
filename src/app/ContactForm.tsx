@@ -7,10 +7,12 @@ import { submitContactMessage } from "./contact-actions";
 export default function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
 
+  // Form submission states
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [success, setSuccess] = useState(false);
 
+  // Submit message through existing Supabase server action
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     setFeedback("");
@@ -21,15 +23,13 @@ export default function ContactForm() {
 
       if (result.success) {
         setSuccess(true);
-        setFeedback(result.message || "Message sent successfully!");
+        setFeedback(result.message || "Your message has been sent successfully.");
         formRef.current?.reset();
       } else {
-        setSuccess(false);
-        setFeedback(result.error || "Something went wrong.");
+        setFeedback(result.error || "Something went wrong. Please try again.");
       }
     } catch {
-      setSuccess(false);
-      setFeedback("Unable to send message. Please try again.");
+      setFeedback("Unable to send your message. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -37,63 +37,71 @@ export default function ContactForm() {
 
   return (
     <div className="contact-form-wrapper">
+
+      {/* Simple form heading */}
       <div className="contact-form-heading">
-        <span className="eyebrow">SEND A MESSAGE</span>
-        <h3>Let's talk about your idea.</h3>
+        <h3>Send me a message</h3>
         <p>
-          Have a question, project idea or collaboration opportunity?
-          Send me a message.
+          Share your idea or project details. I'll get back to you as soon as possible.
         </p>
       </div>
 
+      {/* Contact form */}
       <form
         ref={formRef}
         className="contact-form"
         action={handleSubmit}
       >
         <div className="contact-form-grid">
+
+          {/* Name field */}
           <div className="contact-field">
-            <label htmlFor="contact-name">Full Name</label>
+            <label htmlFor="contact-name">Your Name</label>
             <input
               id="contact-name"
               type="text"
               name="name"
-              placeholder="Enter your name"
+              placeholder="Enter your full name"
               maxLength={100}
+              autoComplete="name"
               required
             />
           </div>
 
+          {/* Email field */}
           <div className="contact-field">
             <label htmlFor="contact-email">Email Address</label>
             <input
               id="contact-email"
               type="email"
               name="email"
-              placeholder="example@email.com"
+              placeholder="you@example.com"
               maxLength={254}
+              autoComplete="email"
               required
             />
           </div>
 
+          {/* Subject field */}
           <div className="contact-field full-width">
             <label htmlFor="contact-subject">Subject</label>
             <input
               id="contact-subject"
               type="text"
               name="subject"
-              placeholder="What is this about?"
+              placeholder="What would you like to discuss?"
               maxLength={200}
               required
             />
           </div>
 
+          {/* Message field */}
           <div className="contact-field full-width">
-            <label htmlFor="contact-message">Your Message</label>
+            <label htmlFor="contact-message">Message</label>
             <textarea
               id="contact-message"
               name="message"
-              rows={6}
+              rows={5}
               placeholder="Write your message here..."
               maxLength={5000}
               required
@@ -101,24 +109,24 @@ export default function ContactForm() {
           </div>
         </div>
 
+        {/* Success and error feedback */}
         {feedback && (
           <div
-            className={`contact-feedback ${
-              success ? "success" : "error"
-            }`}
+            className={`contact-feedback ${success ? "success" : "error"}`}
             role="status"
           >
             {feedback}
           </div>
         )}
 
+        {/* Submit button */}
         <button
           type="submit"
           className="button button-primary contact-submit"
           disabled={loading}
         >
-          {loading ? "Sending Message..." : "Send Message"}
-          {!loading && <i className="bi bi-arrow-right ms-2" />}
+          {loading ? "Sending..." : "Send Message"}
+          {!loading && <span aria-hidden="true"> ↗</span>}
         </button>
       </form>
     </div>

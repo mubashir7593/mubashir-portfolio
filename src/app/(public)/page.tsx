@@ -1,4 +1,4 @@
-
+﻿
 /*
 =========================================================
   PERSONAL PORTFOLIO WEBSITE
@@ -33,13 +33,13 @@
 // Required components and Supabase utilities
 // =======================================================
 
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-import ContactForm from "./ContactForm";
-import Navbar from "./Navbar";
-
+// Components parent app folder mein hain
+import ContactForm from "../ContactForm";
 // =======================================================
 // 2. DEFAULT CONTENT
 // Fallback About description when Supabase has no value
@@ -214,18 +214,7 @@ async function HomeContent() {
           nav_contact_label
       ================================================= */}
 
-      <Navbar
-        siteName={name}
-        navLabels={{
-          home: settings.nav_home_label,
-          about: settings.nav_about_label,
-          skills: settings.nav_skills_label,
-          projects: settings.nav_projects_label,
-          education: settings.nav_education_label,
-          experience: settings.nav_experience_label,
-          contact: settings.nav_contact_label,
-        }}
-      />
+    
 
       {/* =================================================
           10. HERO SECTION
@@ -275,7 +264,7 @@ async function HomeContent() {
             <div className="hero-modern-buttons">
 
               <a href="#projects" className="hero-btn-primary">
-                Explore my work <span>↗</span>
+               Explore my work <i className="bi bi-arrow-up-right" aria-hidden="true" />
               </a>
 
               <a href="#contact" className="hero-btn-secondary">
@@ -290,7 +279,7 @@ async function HomeContent() {
                   rel="noopener noreferrer"
                   className="hero-btn-secondary"
                 >
-                  Download Resume ↓
+                  Download Resume <i className="bi bi-download" aria-hidden="true" />
                 </a>
               )}
 
@@ -348,19 +337,19 @@ async function HomeContent() {
                 <div>
                   <span>01</span>
                   <strong>Web Development</strong>
-                  <span>↗</span>
+                  <span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
                 </div>
 
                 <div>
                   <span>02</span>
                   <strong>Artificial Intelligence</strong>
-                  <span>↗</span>
+                  <span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
                 </div>
 
                 <div>
                   <span>03</span>
                   <strong>Data Science</strong>
-                  <span>↗</span>
+                  <span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
                 </div>
 
               </div>
@@ -374,7 +363,9 @@ async function HomeContent() {
 
             {/* Floating decorative note */}
             <div className="hero-floating-note">
-              <span className="floating-note-icon">✳</span>
+          <span className="floating-note-icon">
+  <i className="bi bi-stars" aria-hidden="true" />
+</span>
               <div>
                 <strong>Always learning</strong>
                 <span>Always building</span>
@@ -405,13 +396,6 @@ async function HomeContent() {
 
       <section className="about-modern section" id="about">
         <div className="container">
-
-          <div className="about-modern-heading">
-            <span className="eyebrow">A LITTLE ABOUT ME</span>
-            <span className="about-section-number">
-              01 — INTRODUCTION
-            </span>
-          </div>
 
           <div className="about-modern-grid">
 
@@ -460,7 +444,7 @@ async function HomeContent() {
               </div>
 
               <a href="#contact" className="about-modern-link">
-                Let's work together <span>↗</span>
+                Let's work together <span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
               </a>
 
             </div>
@@ -487,7 +471,7 @@ async function HomeContent() {
 
           <div className="skills-modern-heading">
             <div>
-              <span className="eyebrow">MY TOOLKIT</span>
+              
 
               <h2>
                 Skills & <span className="text-blue">Technologies.</span>
@@ -498,10 +482,6 @@ async function HomeContent() {
                 and building practical projects.
               </p>
             </div>
-
-            <span className="skills-section-index">
-              02 / EXPERTISE
-            </span>
           </div>
 
           {/* Render skill category cards */}
@@ -520,7 +500,9 @@ async function HomeContent() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <span className="skills-card-arrow">↗</span>
+                    <span className="skills-card-arrow">
+  <i className="bi bi-arrow-up-right" aria-hidden="true" />
+</span>
                   </div>
 
                   <h3>{category}</h3>
@@ -553,7 +535,10 @@ async function HomeContent() {
 
           <div className="skills-modern-footer">
             <span>CONTINUOUSLY LEARNING</span>
-            <span>BUILDING SKILLS THROUGH PRACTICE ↗</span>
+            <span>
+  BUILDING SKILLS THROUGH PRACTICE
+  <i className="bi bi-arrow-up-right" aria-hidden="true" />
+</span>
           </div>
 
         </div>
@@ -580,7 +565,7 @@ async function HomeContent() {
 
           <div className="projects-modern-heading">
             <div>
-              <span className="eyebrow">SELECTED WORK</span>
+              
 
               <h2>
                 Things I've <span className="text-blue">built.</span>
@@ -670,7 +655,9 @@ async function HomeContent() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            GitHub <span>↗</span>
+                            <i className="bi bi-github" aria-hidden="true" />
+GitHub
+<span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
                           </a>
                         )}
 
@@ -680,7 +667,7 @@ async function HomeContent() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            Live Preview <span>↗</span>
+                            Live Preview <span><i className="bi bi-arrow-up-right" aria-hidden="true" /></span>
                           </a>
                         )}
 
@@ -736,7 +723,7 @@ async function HomeContent() {
 
           <div className="journey-modern-heading">
             <div>
-              <span className="eyebrow">MY BACKGROUND</span>
+              
 
               <h2>
                 The learning <span className="text-blue">journey.</span>
@@ -747,10 +734,6 @@ async function HomeContent() {
                 that continue to shape my growth.
               </p>
             </div>
-
-            <span className="journey-index">
-              04 / JOURNEY
-            </span>
           </div>
 
           <div className="journey-columns">
@@ -759,7 +742,9 @@ async function HomeContent() {
             <div className="journey-column">
 
               <div className="journey-column-heading">
-                <span className="journey-heading-icon">ED</span>
+                <span className="journey-heading-icon">
+  <i className="bi bi-mortarboard" aria-hidden="true" />
+</span>
                 <h3>Education</h3>
               </div>
 
@@ -776,7 +761,7 @@ async function HomeContent() {
 
                     <span className="journey-item-date">
                       {item.start_date || "Academic Journey"}
-                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.start_date && item.end_date ? " â€” " : ""}
                       {item.current ? "Present" : item.end_date || ""}
                     </span>
 
@@ -814,7 +799,9 @@ async function HomeContent() {
             <div className="journey-column" id="experience">
 
               <div className="journey-column-heading">
-                <span className="journey-heading-icon">EX</span>
+                <span className="journey-heading-icon">
+  <i className="bi bi-briefcase" aria-hidden="true" />
+</span>
                 <h3>Experience</h3>
               </div>
 
@@ -831,7 +818,7 @@ async function HomeContent() {
 
                     <span className="journey-item-date">
                       {item.start_date || "Practical Journey"}
-                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.start_date && item.end_date ? " â€” " : ""}
                       {item.current ? "Present" : item.end_date || ""}
                     </span>
 
@@ -887,13 +874,6 @@ async function HomeContent() {
       <section className="contact-modern section" id="contact">
         <div className="container">
 
-          <div className="contact-modern-heading">
-            <span className="eyebrow">GET IN TOUCH</span>
-            <span className="contact-section-index">
-              05 / CONTACT
-            </span>
-          </div>
-
           <div className="contact-modern-grid">
 
             {/* Contact information */}
@@ -917,19 +897,25 @@ async function HomeContent() {
                     href={`mailto:${email}`}
                     className="contact-detail-item"
                   >
-                    <span className="contact-detail-icon">✉</span>
+                    <span className="contact-detail-icon">
+  <i className="bi bi-envelope" aria-hidden="true" />
+</span>
 
                     <span>
                       <small>EMAIL ME AT</small>
                       <strong>{email}</strong>
                     </span>
 
-                    <span className="contact-detail-arrow">↗</span>
+                    <span className="contact-detail-arrow">
+  <i className="bi bi-arrow-up-right" aria-hidden="true" />
+</span>
                   </a>
                 )}
 
                 <div className="contact-detail-item">
-                  <span className="contact-detail-icon">⌖</span>
+                  <span className="contact-detail-icon">
+  <i className="bi bi-geo-alt" aria-hidden="true" />
+</span>
 
                   <span>
                     <small>LOCATION</small>
@@ -949,12 +935,7 @@ async function HomeContent() {
             {/* Existing Supabase contact form */}
             <div className="contact-modern-form">
 
-              <div className="contact-form-heading">
-                <span>01 — SEND A MESSAGE</span>
-                <p>
-                  Tell me a little about what you have in mind.
-                </p>
-              </div>
+              
 
               <ContactForm />
 
@@ -980,131 +961,6 @@ async function HomeContent() {
 
           Navigation links are also dynamic where configured.
       ================================================= */}
-
-      <footer className="footer-modern">
-        <div className="container">
-
-          <div className="footer-modern-main">
-
-            {/* Footer brand and description */}
-            <div className="footer-brand">
-
-              <a href="#home" className="footer-logo">
-                {name.split(" ")[0].toLowerCase()}
-                <span>.</span>
-              </a>
-
-              <p>
-                {settings.footer_description ||
-                  "Building, learning and exploring the world of technology, one project at a time."}
-              </p>
-
-            </div>
-
-            {/* Footer navigation */}
-            <div className="footer-navigation">
-
-              <span className="footer-label">EXPLORE</span>
-
-              <a href="#home">
-                {settings.nav_home_label || "Home"}
-              </a>
-
-              <a href="#about">
-                {settings.nav_about_label || "About"}
-              </a>
-
-              <a href="#skills">
-                {settings.nav_skills_label || "Skills"}
-              </a>
-
-              <a href="#projects">
-                {settings.nav_projects_label || "Projects"}
-              </a>
-
-            </div>
-
-            {/* Additional footer links */}
-            <div className="footer-navigation">
-
-              <span className="footer-label">MORE</span>
-
-              <a href="#education">Education</a>
-              <a href="#experience">Experience</a>
-              <a href="#contact">Contact</a>
-
-              {email && (
-                <a href={`mailto:${email}`}>
-                  Email me ↗
-                </a>
-              )}
-
-            </div>
-
-            {/* Footer contact CTA */}
-            <div className="footer-connect">
-
-              <span className="footer-label">HAVE A PROJECT?</span>
-
-              <h3>
-                Let's create something meaningful.
-              </h3>
-
-              <a
-                href="#contact"
-                className="footer-contact-link"
-              >
-                Get in touch <span>↗</span>
-              </a>
-
-            </div>
-
-            {/* Dynamic social media links */}
-            <div className="footer-social-links">
-
-              {[
-                { label: "GitHub", url: settings.github_url },
-                { label: "LinkedIn", url: settings.linkedin_url },
-                { label: "Facebook", url: settings.facebook_url },
-                { label: "Instagram", url: settings.instagram_url },
-                { label: "Twitter / X", url: settings.twitter_url },
-                { label: "YouTube", url: settings.youtube_url },
-              ]
-                .filter((social) => social.url)
-                .map((social) => (
-
-                  <a
-                    key={social.label}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {social.label} ↗
-                  </a>
-
-                ))}
-
-            </div>
-
-          </div>
-
-          {/* Footer copyright and back-to-top */}
-          <div className="footer-modern-bottom">
-
-            <p>
-              {settings.footer_copyright ||
-                `© ${new Date().getFullYear()} ${name}. All rights reserved.`}
-            </p>
-
-            <a href="#home" className="footer-back-top">
-              BACK TO TOP ↑
-            </a>
-
-            <span>DESIGNED WITH PURPOSE.</span>
-
-          </div>
-        </div>
-      </footer>
 
     </main>
   );
@@ -1133,3 +989,6 @@ export default function Home() {
     </Suspense>
   );
 }
+
+
+

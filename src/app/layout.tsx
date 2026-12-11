@@ -1,7 +1,8 @@
-
+﻿
 import type { Metadata } from "next";
 import { Manrope, DM_Sans } from "next/font/google";
 import "./globals.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 // Headings ke liye Manrope font
 const manrope = Manrope({
@@ -19,18 +20,66 @@ const dmSans = DM_Sans({
 
 // Static SEO metadata
 // Build ke waqt Supabase se runtime data fetch nahi hoga.
+
 export const metadata: Metadata = {
-  title: "Muhammad Mubashir Irshad | Developer Portfolio",
+  title: {
+    default: "Muhammad Mubashir Irshad | Web Developer",
+    template: "%s | Muhammad Mubashir Irshad",
+  },
+
   description:
-    "Explore the portfolio of Muhammad Mubashir Irshad — Computer Science student, Web Developer and AI enthusiast.",
+    "Muhammad Mubashir Irshad is a Computer Science student and Web Developer specializing in React, Next.js, Frontend Development, Artificial Intelligence and Data Science.",
+
+  applicationName: "Muhammad Mubashir Portfolio",
+
+  authors: [
+    {
+      name: "Muhammad Mubashir Irshad",
+    },
+  ],
+
+  creator: "Muhammad Mubashir Irshad",
+
+  publisher: "Muhammad Mubashir Irshad",
+
   keywords: [
     "Muhammad Mubashir Irshad",
+    "Muhammad Mubashir",
     "Web Developer",
     "Frontend Developer",
+    "React Developer",
+    "Next.js Developer",
+    "JavaScript Developer",
     "Artificial Intelligence",
     "Data Science",
-    "React Developer",
+    "BSCS Student",
+    "Portfolio",
   ],
+
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: "Muhammad Mubashir Irshad | Web Developer",
+    description:
+      "Explore my portfolio, web development projects, technical skills and experience.",
+    siteName: "Muhammad Mubashir Portfolio",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Muhammad Mubashir Irshad | Web Developer",
+    description:
+      "Explore my portfolio, web development projects, technical skills and experience.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
 };
 
 // Main Root Layout
@@ -47,3 +96,4 @@ export default function RootLayout({
     </html>
   );
 }
+
