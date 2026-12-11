@@ -1,4 +1,9 @@
 
+/* =====================================================
+   1. GLOBAL IMPORTS AND VARIABLES
+   Tailwind import aur website ke common colors
+===================================================== */
+
 @import "tailwindcss";
 
 :root {
@@ -9,7 +14,17 @@
   --light-blue: #eff6ff;
   --border: #e5eaf1;
   --section-bg: #f8fafc;
+
+  /* Contact form colors */
+  --contact-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+  --success: #15803d;
+  --error: #dc2626;
 }
+
+/* =====================================================
+   2. GLOBAL RESET
+   Default browser margin aur padding remove karna
+===================================================== */
 
 * {
   box-sizing: border-box;
@@ -19,6 +34,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -33,19 +49,23 @@ a {
   text-decoration: none;
 }
 
+/* Common container */
 .container {
   width: min(1120px, 90%);
   margin: 0 auto;
 }
 
+/* Common section spacing */
 .section {
   padding: 90px 0;
 }
 
+/* Common blue text */
 .text-blue {
   color: var(--blue);
 }
 
+/* Small section label */
 .eyebrow {
   display: inline-block;
   color: var(--blue);
@@ -54,7 +74,10 @@ a {
   letter-spacing: 2px;
 }
 
-/* Navbar */
+/* =====================================================
+   3. NAVBAR
+   Website header, logo aur navigation links
+===================================================== */
 
 .site-header {
   position: sticky;
@@ -93,6 +116,7 @@ a {
   color: #475467;
   font-size: 14px;
   font-weight: 600;
+  transition: color 0.3s ease;
 }
 
 .nav-links a:hover {
@@ -104,9 +128,18 @@ a {
   color: #ffffff;
   background: var(--blue);
   border-radius: 7px;
+  transition: all 0.3s ease;
 }
 
-/* Hero */
+.nav-links .nav-contact:hover {
+  color: #ffffff;
+  background: #1d4ed8;
+}
+
+/* =====================================================
+   4. HERO SECTION
+   Homepage introduction, heading aur action buttons
+===================================================== */
 
 .hero {
   padding: 105px 0;
@@ -146,6 +179,7 @@ a {
   font-size: 16px;
 }
 
+/* Hero buttons */
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -153,6 +187,7 @@ a {
   margin-top: 30px;
 }
 
+/* Common button style */
 .button {
   display: inline-flex;
   align-items: center;
@@ -162,6 +197,8 @@ a {
   border-radius: 7px;
   font-size: 14px;
   font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .button-primary {
@@ -169,11 +206,23 @@ a {
   background: var(--blue);
 }
 
+.button-primary:hover {
+  color: #ffffff;
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
 .button-outline {
   color: var(--blue);
   background: #ffffff;
 }
 
+.button-outline:hover {
+  color: #ffffff;
+  background: var(--blue);
+}
+
+/* Learning status */
 .hero-note {
   display: flex;
   align-items: center;
@@ -190,7 +239,10 @@ a {
   background: #16a34a;
 }
 
-/* Profile card */
+/* =====================================================
+   5. PROFILE CARD
+   Hero section ke right side wala profile card
+===================================================== */
 
 .hero-card {
   padding: 32px 27px;
@@ -260,7 +312,10 @@ a {
   letter-spacing: 2px;
 }
 
-/* Section headings */
+/* =====================================================
+   6. COMMON SECTION HEADINGS
+   About, Skills, Projects aur Education headings
+===================================================== */
 
 .section-heading {
   margin-bottom: 42px;
@@ -279,7 +334,10 @@ a {
   font-size: 15px;
 }
 
-/* About */
+/* =====================================================
+   7. ABOUT SECTION
+   Personal introduction aur details cards
+===================================================== */
 
 .about-section,
 .projects-section {
@@ -335,7 +393,10 @@ a {
   font-size: 14px;
 }
 
-/* Skills */
+/* =====================================================
+   8. SKILLS SECTION
+   Skill categories aur technology tags
+===================================================== */
 
 .skills-grid {
   display: grid;
@@ -348,6 +409,12 @@ a {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.skill-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
 }
 
 .skill-icon {
@@ -375,6 +442,7 @@ a {
   font-size: 13px;
 }
 
+/* Skill aur project technology tags */
 .skill-tags,
 .project-tags {
   display: flex;
@@ -400,7 +468,10 @@ a {
   font-size: 12px;
 }
 
-/* Projects */
+/* =====================================================
+   9. PROJECTS SECTION
+   Project cards, status, images aur links
+===================================================== */
 
 .projects-grid {
   display: grid;
@@ -413,6 +484,12 @@ a {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
 }
 
 .project-top {
@@ -455,7 +532,32 @@ a {
   font-size: 14px;
 }
 
-/* Education */
+/* Project image from Supabase Storage */
+.project-image {
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  background: #f1f5f9;
+}
+
+.project-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.project-card:hover .project-image img {
+  transform: scale(1.05);
+}
+
+/* =====================================================
+   10. EDUCATION AND EXPERIENCE
+   Academic aur professional timeline cards
+===================================================== */
 
 .education-list {
   max-width: 750px;
@@ -467,6 +569,7 @@ a {
   align-items: flex-start;
   gap: 20px;
   padding: 27px;
+  margin-bottom: 18px;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -510,34 +613,236 @@ a {
   font-weight: 600;
 }
 
-/* Contact */
+/* =====================================================
+   11. CONTACT SECTION
+   Contact information aur form ka two-column layout
+===================================================== */
 
 .contact-section {
-  background: #f3f7ff;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 10% 20%, #dbeafe 0, transparent 35%),
+    linear-gradient(135deg, #f8fbff, #eff6ff);
 }
 
-.contact-box {
-  max-width: 720px;
-  text-align: center;
+/* Main contact layout: left info, right form */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+  gap: 55px;
 }
 
-.contact-box h2 {
-  margin-top: 12px;
-  font-size: clamp(29px, 4vw, 40px);
+/* Left side contact information */
+.contact-info {
+  padding-top: 25px;
 }
 
-.contact-box > p {
-  margin: 15px auto 25px;
+.contact-info h2 {
+  margin-top: 15px;
+  max-width: 450px;
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.contact-info > p {
+  max-width: 440px;
+  margin-top: 18px;
   color: var(--muted);
   font-size: 15px;
 }
 
-.contact-box .email-note {
-  margin-top: 12px;
-  font-size: 12px;
+/* Email information */
+.contact-email {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
 }
 
-/* Footer */
+.contact-email i {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.contact-email a:hover {
+  text-decoration: underline;
+}
+
+/* =====================================================
+   12. CONTACT FORM WRAPPER
+   White card containing the contact form
+===================================================== */
+
+.contact-form-wrapper {
+  width: 100%;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 20px 55px rgba(30, 64, 175, 0.09);
+}
+
+/* Form heading */
+.contact-form-heading {
+  margin-bottom: 27px;
+}
+
+.contact-form-heading h3 {
+  margin-top: 8px;
+  color: var(--foreground);
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.contact-form-heading p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* =====================================================
+   13. CONTACT FORM GRID AND INPUTS
+   Name, email, subject aur message fields
+===================================================== */
+
+.contact-form {
+  width: 100%;
+}
+
+/* Two-column fields grid */
+.contact-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Individual field wrapper */
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Full width fields: subject and message */
+.contact-field.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Input labels */
+.contact-field label {
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Text inputs and textarea common styling */
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 13px 15px;
+  color: var(--foreground);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+/* Placeholder text */
+.contact-field input::placeholder,
+.contact-field textarea::placeholder {
+  color: #98a2b3;
+}
+
+/* Input focus effect */
+.contact-field input:focus,
+.contact-field textarea:focus {
+  background: #ffffff;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* Textarea behavior */
+.contact-field textarea {
+  min-height: 145px;
+  resize: vertical;
+}
+
+/* =====================================================
+   14. CONTACT FORM FEEDBACK
+   Successful submission aur errors ke messages
+===================================================== */
+
+.contact-feedback {
+  margin-top: 20px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Successful message */
+.contact-feedback.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* Error message */
+.contact-feedback.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+/* =====================================================
+   15. CONTACT FORM SUBMIT BUTTON
+   Send Message button and loading state
+===================================================== */
+
+.contact-submit {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px 22px;
+  color: #ffffff;
+  background: var(--contact-gradient);
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.contact-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+}
+
+.contact-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   16. FOOTER
+   Website copyright aur back-to-top link
+===================================================== */
 
 .site-footer {
   padding: 25px 0;
@@ -562,93 +867,10 @@ a {
   color: var(--blue);
 }
 
-/* Responsive layout */
-
-@media (max-width: 900px) {
-  .nav-links {
-    gap: 14px;
-  }
-
-  .nav-links a {
-    font-size: 12px;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr 0.8fr;
-    gap: 30px;
-  }
-
-  .skills-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 700px) {
-  .section {
-    padding: 65px 0;
-  }
-
-  .navbar {
-    padding: 15px 0;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .nav-links {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 12px 18px;
-  }
-
-  .hero {
-    padding: 65px 0;
-  }
-
-  .hero-grid,
-  .about-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-card {
-    max-width: 430px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .skills-grid,
-  .projects-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .project-card > p {
-    min-height: auto;
-  }
-
-  .footer-content {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 420px) {
-  .hero-content h1 {
-    font-size: 37px;
-  }
-
-  .hero-buttons {
-    flex-direction: column;
-  }
-
-  .button {
-    width: 100%;
-  }
-
-  .education-card {
-    padding: 18px;
-  }
-}
-
-/* ===== ADMIN DASHBOARD LAYOUT ===== */
+/* =====================================================
+   17. ADMIN DASHBOARD LAYOUT
+   Admin sidebar aur main content structure
+===================================================== */
 
 .admin-layout {
   display: grid;
@@ -680,7 +902,7 @@ a {
   max-width: 100%;
 }
 
-/* Statistics and management grids */
+/* Admin statistics and cards */
 .admin-stats-grid,
 .admin-cards-grid {
   display: grid;
@@ -696,7 +918,11 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* Tablet */
+/* =====================================================
+   18. RESPONSIVE DESIGN - TABLET
+   Screens below 1100px
+===================================================== */
+
 @media (max-width: 1100px) {
   .admin-main {
     padding: 24px;
@@ -708,7 +934,11 @@ a {
   }
 }
 
-/* Mobile and tablet sidebar layout */
+/* =====================================================
+   19. RESPONSIVE DESIGN - TABLET AND MOBILE
+   Screens below 1023px
+===================================================== */
+
 @media (max-width: 1023px) {
   .admin-layout {
     display: block !important;
@@ -721,8 +951,119 @@ a {
   }
 }
 
-/* Small mobile */
-@media (max-width: 600px) {
+/* =====================================================
+   20. RESPONSIVE DESIGN - MOBILE
+   Screens below 700px
+===================================================== */
+
+@media (max-width: 700px) {
+
+  /* Common section spacing */
+  .section {
+    padding: 65px 0;
+  }
+
+  /* Mobile navigation */
+  .navbar {
+    padding: 15px 0;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav-links {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  /* Hero section */
+  .hero {
+    padding: 65px 0;
+  }
+
+  .hero-grid,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-card {
+    max-width: 430px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Skills and projects */
+  .skills-grid,
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card > p {
+    min-height: auto;
+  }
+
+  /* Contact layout becomes one column */
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .contact-info {
+    padding-top: 0;
+  }
+
+  .contact-form-wrapper {
+    padding: 27px;
+  }
+
+  /* Footer */
+  .footer-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =====================================================
+   21. RESPONSIVE DESIGN - SMALL MOBILE
+   Screens below 420px
+===================================================== */
+
+@media (max-width: 420px) {
+
+  .hero-content h1 {
+    font-size: 37px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .education-card {
+    padding: 18px;
+  }
+
+  /* Contact form fields become single column */
+  .contact-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-field.full-width {
+    grid-column: auto;
+  }
+
+  .contact-form-wrapper {
+    padding: 21px;
+  }
+
+  .contact-form-heading h3 {
+    font-size: 22px;
+  }
+
+  /* Admin dashboard mobile */
   .admin-main {
     padding: 16px 12px;
   }
@@ -732,26 +1073,4 @@ a {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-}
-
-
-.project-image {
-  width: 100%;
-  height: 220px;
-  overflow: hidden;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  background: #f1f5f9;
-}
-
-.project-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.4s ease;
-}
-
-.project-card:hover .project-image img {
-  transform: scale(1.05);
 }
