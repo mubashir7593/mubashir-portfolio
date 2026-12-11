@@ -22,6 +22,10 @@ const dmSans = DM_Sans({
 // Build ke waqt Supabase se runtime data fetch nahi hoga.
 
 export const metadata: Metadata = {
+
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "Muhammad Mubashir Irshad | Web Developer",
     template: "%s | Muhammad Mubashir Irshad",
