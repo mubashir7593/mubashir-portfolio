@@ -131,3 +131,66 @@ export async function deleteSetting(id: string) {
 
   return { success: true };
 }
+
+// Save uploaded media URL in site_settings
+export async function saveMediaSetting(
+  key: string,
+  value: string
+) {
+  const supabase = await getAdminSupabase();
+
+  const allowedKeys = ["profile_image", "resume_url"];
+
+  if (!allowedKeys.includes(key)) {
+    return {
+      success: false,
+      error: "Invalid media setting.",
+    };
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  if (!supabaseUrl) {
+    return {
+      success: false,
+      error: "Supabase URL is not configured.",
+    };
+  }
+
+  const allowedPrefix =
+    `${supabaseUrl}/storage/v1/object/public/portfolio-images/`;
+
+  if (
+    !value ||
+    !value.startsWith(allowedPrefix) ||
+    value.includes("..")
+  ) {
+    return {
+      success: false,
+      error: "Invalid portfolio storage URL.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert(
+      {
+        key,
+        value,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "key" }
+    );
+
+  if (error) {
+    return {
+      success: false,
+      error: error.message,
+    };
+  }
+
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
+
+  return { success: true };
+}

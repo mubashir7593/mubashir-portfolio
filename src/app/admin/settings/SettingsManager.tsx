@@ -1,7 +1,7 @@
 
 "use client";
-
-import { useState, useTransition } from "react";
+import MediaUploader from "./MediaUploader";
+import { useMemo, useState, useTransition } from "react";
 import {
   createSetting,
   updateSetting,
@@ -25,6 +25,86 @@ const emptyForm = {
   value: "",
 };
 
+const settingGroups = [
+  {
+    title: "General",
+    description: "Basic website information and identity.",
+    icon: "bi-globe",
+    keys: ["site_name", "site_title", "site_description", "site_logo", "location"],
+  },
+  {
+    title: "Hero & About",
+    description: "Manage your homepage introduction and profile.",
+    icon: "bi-person",
+    keys: [
+      "hero_title",
+      "hero_description",
+      "about_description",
+      "profile_image",
+      "resume_url",
+    ],
+  },
+  {
+    title: "Contact",
+    description: "Your public contact information.",
+    icon: "bi-envelope",
+    keys: ["contact_email", "contact_phone", "contact_location"],
+  },
+  {
+    title: "Social Media",
+    description: "Links to your professional and social profiles.",
+    icon: "bi-share",
+    keys: [
+      "github_url",
+      "linkedin_url",
+      "facebook_url",
+      "instagram_url",
+      "twitter_url",
+      "youtube_url",
+    ],
+  },
+  {
+    title: "Navigation",
+    description: "Custom labels for your website navigation.",
+    icon: "bi-list",
+    keys: [
+      "nav_home_label",
+      "nav_about_label",
+      "nav_skills_label",
+      "nav_projects_label",
+      "nav_contact_label",
+      "nav_education_label",
+"nav_experience_label",
+    ],
+  },
+
+{
+  title: "Footer",
+  description: "Manage the information displayed in your footer.",
+  icon: "bi-layout-text-window-reverse",
+  keys: ["footer_description", "footer_copyright"],
+},
+{
+  title: "SEO",
+  description: "Search engine information for your website.",
+  icon: "bi-search",
+  keys: ["meta_title", "meta_description", "meta_keywords"],
+},
+];
+
+function getGroup(key: string) {
+  return (
+    settingGroups.find((group) => group.keys.includes(key))?.title ||
+    "Other Settings"
+  );
+}
+
+function formatKey(key: string) {
+  return key
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export default function SettingsManager({
   initialSettings,
   fetchError,
@@ -33,7 +113,29 @@ export default function SettingsManager({
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [isPending, startTransition] = useTransition();
+
+  const categories = [
+    "All",
+    ...settingGroups.map((group) => group.title),
+    "Other Settings",
+  ];
+
+  const filteredSettings = useMemo(() => {
+    return settings.filter((setting) => {
+      const matchesSearch =
+        setting.key.toLowerCase().includes(search.toLowerCase()) ||
+        setting.value.toLowerCase().includes(search.toLowerCase());
+
+      const matchesCategory =
+        activeCategory === "All" ||
+        getGroup(setting.key) === activeCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [settings, search, activeCategory]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,6 +168,7 @@ export default function SettingsManager({
               : item
           )
         );
+
         setMessage("Setting updated successfully.");
       } else {
         setMessage("Setting added successfully.");
@@ -117,13 +220,28 @@ export default function SettingsManager({
     setMessage("");
   }
 
+  function selectSuggestedKey(key: string) {
+    setForm({ key, value: "" });
+    setEditingId(null);
+    setMessage("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
-    <div className="container-fluid p-4">
-      <div className="mb-4">
-        <h2 className="fw-bold mb-1">Site Settings</h2>
-        <p className="text-secondary mb-0">
-          Manage your portfolio website information.
-        </p>
+    <div className="settings-page container-fluid p-3 p-lg-4">
+
+      {/* Page Header */}
+      <div className="settings-page-header mb-4">
+        <div>
+          <span className="settings-eyebrow">WEBSITE CONTROL CENTER</span>
+          <h2>Site Settings</h2>
+          <p>Manage your portfolio identity, content and website preferences.</p>
+        </div>
+
+        <div className="settings-total">
+          <strong>{settings.length}</strong>
+          <span>Total Settings</span>
+        </div>
       </div>
 
       {fetchError && (
@@ -131,24 +249,38 @@ export default function SettingsManager({
       )}
 
       {message && (
-        <div className="alert alert-info">{message}</div>
+        <div className="alert alert-info d-flex justify-content-between align-items-center">
+          <span>{message}</span>
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setMessage("")}
+          />
+        </div>
       )}
 
       <div className="row g-4">
-        <div className="col-lg-5">
-          <div className="card border-0 shadow-sm">
-            <div className="card-header bg-white py-3">
-              <h5 className="mb-0 fw-semibold">
-                {editingId ? "Edit Setting" : "Add New Setting"}
-              </h5>
+
+        {/* Left Column */}
+        <div className="col-xl-4">
+
+          {/* Add / Edit Form */}
+          <div className="settings-panel">
+            <div className="settings-panel-header">
+              <div>
+                <span className="settings-eyebrow">
+                  CONFIGURATION
+                </span>
+                <h5>{editingId ? "Edit Setting" : "Add New Setting"}</h5>
+              </div>
+              <i className="bi bi-sliders2 settings-panel-icon" />
             </div>
 
-            <div className="card-body">
+            <div className="settings-panel-body">
               <form onSubmit={handleSubmit}>
+
                 <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Setting Key
-                  </label>
+                  <label className="form-label">Setting Key</label>
 
                   <input
                     type="text"
@@ -158,23 +290,23 @@ export default function SettingsManager({
                     onChange={(e) =>
                       setForm({ ...form, key: e.target.value })
                     }
+                    pattern="[a-z0-9_]+"
+                    title="Use lowercase letters, numbers and underscores only."
                     required
                   />
 
-                  <small className="text-secondary">
+                  <small className="settings-help">
                     Use lowercase letters and underscores.
                   </small>
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    Setting Value
-                  </label>
+                <div className="mb-4">
+                  <label className="form-label">Setting Value</label>
 
                   <textarea
                     className="form-control"
                     rows={5}
-                    placeholder="Enter setting value..."
+                    placeholder="Enter your setting value..."
                     value={form.value}
                     onChange={(e) =>
                       setForm({ ...form, value: e.target.value })
@@ -183,120 +315,179 @@ export default function SettingsManager({
                   />
                 </div>
 
-                <div className="d-flex gap-2">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={isPending}
-                  >
-                    {isPending
-                      ? "Please wait..."
-                      : editingId
-                        ? "Update Setting"
-                        : "Add Setting"}
-                  </button>
+                <button
+                  type="submit"
+                  className="btn settings-save-btn w-100"
+                  disabled={isPending}
+                >
+                  {isPending
+                    ? "Please wait..."
+                    : editingId
+                      ? "Update Setting"
+                      : "Save Setting"}
+                </button>
 
-                  {editingId && (
-                    <button
-                      type="button"
-                      className="btn btn-outline-secondary"
-                      onClick={cancelEdit}
-                    >
-                      Cancel
-                    </button>
-                  )}
-                </div>
+                {editingId && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary w-100 mt-2"
+                    onClick={cancelEdit}
+                  >
+                    Cancel Editing
+                  </button>
+                )}
               </form>
             </div>
           </div>
 
-          <div className="alert alert-light border mt-3">
-            <strong>Example setting keys:</strong>
-            <ul className="mb-0 mt-2">
-              <li>site_title</li>
-              <li>hero_title</li>
-              <li>hero_description</li>
-              <li>about_description</li>
-              <li>profile_image</li>
-              <li>resume_url</li>
-              <li>github_url</li>
-              <li>linkedin_url</li>
-              <li>contact_email</li>
-            </ul>
+<MediaUploader
+  initialProfileImage={
+    settings.find((item) => item.key === "profile_image")?.value || ""
+  }
+  initialResumeUrl={
+    settings.find((item) => item.key === "resume_url")?.value || ""
+  }
+/>
+
+          {/* Suggested Keys */}
+          <div className="settings-panel mt-4">
+            <div className="settings-panel-header">
+              <div>
+                <span className="settings-eyebrow">QUICK START</span>
+                <h5>Suggested Settings</h5>
+              </div>
+              <i className="bi bi-lightning-charge settings-panel-icon" />
+            </div>
+
+            <div className="settings-panel-body">
+              <p className="settings-help mb-3">
+                Select a key to quickly start adding a new setting.
+              </p>
+
+              {settingGroups.map((group) => (
+                <div className="suggested-group" key={group.title}>
+                  <strong>{group.title}</strong>
+
+                  <div className="suggested-key-list">
+                    {group.keys
+                      .filter(
+                        (key) => !settings.some((item) => item.key === key)
+                      )
+                      .slice(0, 4)
+                      .map((key) => (
+                        <button
+                          type="button"
+                          key={key}
+                          onClick={() => selectSuggestedKey(key)}
+                        >
+                          + {key}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              ))}
+
+            </div>
           </div>
         </div>
 
-        <div className="col-lg-7">
-          <div className="card border-0 shadow-sm">
-            <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-              <h5 className="mb-0 fw-semibold">All Settings</h5>
-              <span className="badge bg-primary">
-                {settings.length} Settings
+        {/* Right Column */}
+        <div className="col-xl-8">
+
+          <div className="settings-panel">
+            <div className="settings-panel-header settings-list-header">
+              <div>
+                <span className="settings-eyebrow">DATABASE CONTENT</span>
+                <h5>Manage Website Settings</h5>
+              </div>
+
+              <span className="settings-count">
+                {filteredSettings.length} Records
               </span>
             </div>
 
-            <div className="card-body p-0">
-              {settings.length === 0 ? (
-                <div className="text-center text-secondary py-5">
-                  <i className="bi bi-gear fs-1 d-block mb-2"></i>
-                  No settings added yet.
+            <div className="settings-panel-body">
+
+              {/* Search */}
+              <div className="settings-search mb-3">
+                <i className="bi bi-search" />
+                <input
+                  type="search"
+                  placeholder="Search settings..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              {/* Category Filters */}
+              <div className="settings-category-list mb-4">
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category}
+                    className={activeCategory === category ? "active" : ""}
+                    onClick={() => setActiveCategory(category)}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+
+              {/* Settings List */}
+              {filteredSettings.length === 0 ? (
+                <div className="settings-empty">
+                  <i className="bi bi-gear" />
+                  <h6>No settings found</h6>
+                  <p>Try another search or add a new setting.</p>
                 </div>
               ) : (
-                <div className="table-responsive">
-                  <table className="table table-hover align-middle mb-0">
-                    <thead className="table-light">
-                      <tr>
-                        <th>Key</th>
-                        <th>Value</th>
-                        <th className="text-end">Actions</th>
-                      </tr>
-                    </thead>
+                <div className="settings-record-list">
+                  {filteredSettings.map((setting) => (
+                    <div className="settings-record" key={setting.id}>
 
-                    <tbody>
-                      {settings.map((setting) => (
-                        <tr key={setting.id}>
-                          <td>
-                            <code>{setting.key}</code>
-                          </td>
+                      <div className="settings-record-content">
+                        <div className="settings-record-top">
+                          <code>{setting.key}</code>
+                          <span>{getGroup(setting.key)}</span>
+                        </div>
 
-                          <td style={{ maxWidth: "220px" }}>
-                            <span
-                              className="d-block text-truncate"
-                              title={setting.value}
-                            >
-                              {setting.value}
-                            </span>
-                          </td>
+                        <strong>{formatKey(setting.key)}</strong>
 
-                          <td className="text-end text-nowrap">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-primary me-2"
-                              onClick={() => handleEdit(setting)}
-                              disabled={isPending}
-                              title="Edit"
-                            >
-                              <i className="bi bi-pencil"></i>
-                            </button>
+                        <p title={setting.value}>
+                          {setting.value}
+                        </p>
+                      </div>
 
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-danger"
-                              onClick={() => handleDelete(setting.id)}
-                              disabled={isPending}
-                              title="Delete"
-                            >
-                              <i className="bi bi-trash"></i>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      <div className="settings-record-actions">
+                        <button
+                          type="button"
+                          className="settings-edit-btn"
+                          onClick={() => handleEdit(setting)}
+                          disabled={isPending}
+                          title="Edit setting"
+                        >
+                          <i className="bi bi-pencil" />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="settings-delete-btn"
+                          onClick={() => handleDelete(setting.id)}
+                          disabled={isPending}
+                          title="Delete setting"
+                        >
+                          <i className="bi bi-trash" />
+                        </button>
+                      </div>
+
+                    </div>
+                  ))}
                 </div>
               )}
+
             </div>
           </div>
+
         </div>
       </div>
     </div>

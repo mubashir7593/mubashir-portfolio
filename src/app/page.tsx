@@ -1,32 +1,78 @@
 
+/*
+=========================================================
+  PERSONAL PORTFOLIO WEBSITE
+  Main Homepage File: page.tsx
+
+  TECHNOLOGIES:
+  - Next.js App Router
+  - TypeScript
+  - Supabase Database
+  - Supabase Authentication
+  - Bootstrap / Custom CSS
+
+  MAIN FEATURES:
+  1. Dynamic Navbar
+  2. Hero Section
+  3. About Section
+  4. Skills Section
+  5. Projects Section
+  6. Education Section
+  7. Experience Section
+  8. Contact Form
+  9. Dynamic Footer
+
+  IMPORTANT:
+  Website content is managed through Supabase Admin Panel.
+  Avoid removing database queries and existing components.
+=========================================================
+*/
+
+// =======================================================
+// 1. IMPORTS
+// Required components and Supabase utilities
+// =======================================================
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// Contact form component import
 import ContactForm from "./ContactForm";
+import Navbar from "./Navbar";
 
-// Default About description agar Supabase mein description available na ho
+// =======================================================
+// 2. DEFAULT CONTENT
+// Fallback About description when Supabase has no value
+// =======================================================
+
 const defaultAbout =
   "I'm a Computer Science student interested in Data Science, Artificial Intelligence, Machine Learning and Web Development. I enjoy learning new technologies and building practical solutions.";
 
-// =====================================================
-// HOME CONTENT COMPONENT
-// Is component mein homepage ka sara data fetch aur display hota hai
-// =====================================================
+// =======================================================
+// 3. HOME CONTENT COMPONENT
+// This component fetches data and renders all homepage sections
+// =======================================================
 
 async function HomeContent() {
 
-  // Dynamic rendering ke liye connection ka wait
+  // Enable dynamic rendering for database content
   await connection();
 
-  // Supabase server client create karna
+  // Initialize Supabase server client
   const supabase = await createClient();
 
   // =====================================================
-  // FETCH DATA FROM SUPABASE
-  // Database se settings, skills, projects, education aur experience
-  // ek saath fetch ho rahe hain
+  // 4. FETCH DATA FROM SUPABASE
+  // All website content is retrieved from database tables
+  //
+  // site_settings : Website text, SEO, social links, images
+  // skills        : Skills and technologies
+  // projects      : Portfolio projects
+  // education     : Academic history
+  // experience    : Work experience
+  //
+  // IMPORTANT:
+  // Keep these queries when updating the homepage.
   // =====================================================
 
   const [
@@ -52,8 +98,8 @@ async function HomeContent() {
   ]);
 
   // =====================================================
-  // SKILL TYPE
-  // Skills table ke data ka TypeScript structure
+  // 5. SKILL DATA TYPE
+  // Defines the structure of each skill record
   // =====================================================
 
   type SkillRow = {
@@ -65,8 +111,14 @@ async function HomeContent() {
   };
 
   // =====================================================
-  // WEBSITE SETTINGS
-  // Supabase settings ko key-value object mein convert karna
+  // 6. CONVERT SETTINGS INTO KEY-VALUE OBJECT
+  //
+  // Example:
+  // settings.site_name
+  // settings.hero_title
+  // settings.contact_email
+  //
+  // This allows easy access to Admin Panel settings.
   // =====================================================
 
   const settings = (settingsResult.data || []).reduce(
@@ -77,15 +129,19 @@ async function HomeContent() {
     {} as Record<string, string>,
   );
 
-  // Database results ko variables mein store karna
+  // Store database records in variables
   const skills = (skillsResult.data ?? []) as SkillRow[];
   const projects = projectsResult.data || [];
   const education = educationResult.data || [];
   const experience = experienceResult.data || [];
 
   // =====================================================
-  // GROUP SKILLS BY CATEGORY
-  // Example: Web Development, Data Science, AI etc.
+  // 7. GROUP SKILLS BY CATEGORY
+  //
+  // Example:
+  // Web Development
+  // Artificial Intelligence
+  // Data Science
   // =====================================================
 
   const skillGroups = skills.reduce<Record<string, SkillRow[]>>(
@@ -104,19 +160,33 @@ async function HomeContent() {
   );
 
   // =====================================================
-  // WEBSITE CONTENT VARIABLES
-  // Settings table se values lena, warna default values use karna
+  // 8. DYNAMIC WEBSITE SETTINGS
+  // These values are controlled through Admin Panel.
+  //
+  // site_name       : Website owner's name
+  // contact_email   : Contact email
+  // hero_title      : Main homepage heading
+  // hero_description: Hero introduction
+  // hero_subtitle   : Small heading above hero title
+  // about_description: About section content
+  //
+  // Fallback values are used when settings are empty.
   // =====================================================
 
   const name = settings.site_name || "Muhammad Mubashir Irshad";
 
   const email = settings.contact_email || "";
 
-  const heroTitle = settings.hero_title || `Hi, I'm ${name}.`;
+  const heroTitle =
+    settings.hero_title || `Hi, I'm ${name}.`;
 
   const heroDescription =
     settings.hero_description ||
     "I am a Computer Science student interested in exploring data, developing intelligent solutions and building useful web applications.";
+
+  const heroSubtitle =
+    settings.hero_subtitle ||
+    "COMPUTER SCIENCE STUDENT / WEB DEVELOPER";
 
   const aboutDescription =
     settings.about_description || defaultAbout;
@@ -125,183 +195,273 @@ async function HomeContent() {
     <main>
 
       {/* =================================================
-          1. HEADER / NAVIGATION
-          Website ka top menu aur different sections ke links
+          9. NAVBAR / HEADER
+          File: Navbar.tsx
+
+          Features:
+          - Responsive navigation
+          - Mobile menu
+          - Dynamic website name
+          - Dynamic navigation labels
+
+          Admin Settings keys:
+          nav_home_label
+          nav_about_label
+          nav_skills_label
+          nav_projects_label
+          nav_education_label
+          nav_experience_label
+          nav_contact_label
       ================================================= */}
 
-      <header className="site-header">
-        <nav className="navbar container">
-
-          {/* Website Logo */}
-          <a href="#home" className="logo">
-            Mubashir<span>.</span>
-          </a>
-
-          {/* Navigation Links */}
-          <div className="nav-links">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#projects">Projects</a>
-            <a href="#education">Education</a>
-
-            {/* Contact section par le jane wala button */}
-            <a href="#contact" className="nav-contact">
-              Contact Me
-            </a>
-          </div>
-
-        </nav>
-      </header>
+      <Navbar
+        siteName={name}
+        navLabels={{
+          home: settings.nav_home_label,
+          about: settings.nav_about_label,
+          skills: settings.nav_skills_label,
+          projects: settings.nav_projects_label,
+          education: settings.nav_education_label,
+          experience: settings.nav_experience_label,
+          contact: settings.nav_contact_label,
+        }}
+      />
 
       {/* =================================================
-          2. HERO SECTION
-          Homepage ka first section jahan name aur introduction hai
+          10. HERO SECTION
+          First section visitors see on homepage.
+
+          Dynamic settings:
+          hero_title
+          hero_subtitle
+          hero_description
+          profile_image
+          resume_url
+
+          Features:
+          - Main introduction
+          - Profile image
+          - Resume link
+          - Projects and contact buttons
+
+          To change hero text, use Admin Panel Settings.
       ================================================= */}
 
-      <section className="hero section" id="home">
-        <div className="container hero-grid">
+      <section className="hero-modern" id="home">
+        <div className="container hero-modern-grid">
 
-          {/* Left Side: Introduction */}
-          <div className="hero-content">
+          {/* Hero left column: Introduction */}
+          <div className="hero-modern-content">
 
-            <span className="eyebrow">
-              BSCS STUDENT · TECH ENTHUSIAST
-            </span>
+            <div className="hero-availability">
+              <span className="status-dot" />
+              OPEN TO LEARNING & OPPORTUNITIES
+            </div>
 
-            {/* Dynamic name aur hero title */}
-            <h1>
-              {heroTitle.split(name)[0]}
-              <span className="text-blue">{name}</span>
-              {heroTitle.split(name).slice(1).join(name)}
-            </h1>
+            {/* Dynamic small heading */}
+            <p className="hero-overline">
+              {heroSubtitle}
+            </p>
 
-            {/* Professional interests */}
-            <h2>
-              Data Science Enthusiast
-              <br />
-              AI & Machine Learning Learner
-              <br />
-              <span className="web-title">Web Developer</span>
-            </h2>
+            {/* Dynamic main heading */}
+            <h1>{heroTitle}</h1>
 
-            {/* Description from Supabase */}
-            <p className="hero-description">
-              {heroDescription}
+            {/* Dynamic introduction */}
+            <p className="hero-modern-description">
+              Hi, I'm <strong>{name}</strong>. {heroDescription}
             </p>
 
             {/* Hero action buttons */}
-            <div className="hero-buttons">
-              <a href="#projects" className="button button-primary">
-                Explore My Work
+            <div className="hero-modern-buttons">
+
+              <a href="#projects" className="hero-btn-primary">
+                Explore my work <span>↗</span>
               </a>
 
-              <a href="#contact" className="button button-outline">
-                Contact Me
+              <a href="#contact" className="hero-btn-secondary">
+                Let's connect
               </a>
+
+              {/* Resume appears only when a PDF URL exists */}
+              {settings.resume_url && (
+                <a
+                  href={settings.resume_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-btn-secondary"
+                >
+                  Download Resume ↓
+                </a>
+              )}
+
             </div>
 
-            {/* Learning status */}
-            <div className="hero-note">
-              <span className="status-dot"></span>
-              Learning, building and improving every day.
+            {/* Hero bottom information */}
+            <div className="hero-modern-bottom">
+              <span>BASED IN PAKISTAN</span>
+              <span>INTERESTED IN AI · DATA · WEB</span>
             </div>
 
           </div>
 
-          {/* Right Side: Profile Card */}
-          <div className="hero-card">
+          {/* Hero right column: Profile card */}
+          <div className="hero-modern-visual">
 
-            <div className="profile-initials">MI</div>
+            <div className="hero-visual-glow" />
 
-            <h3>{name}</h3>
+            <div className="hero-profile-card">
 
-            <p>Computer Science Student</p>
-
-            <div className="card-divider"></div>
-
-            {/* Main learning interests */}
-            <div className="focus-list">
-              <div>
-                <span>01</span> Data Science
+              <div className="hero-profile-top">
+                <span>PERSONAL PROFILE</span>
+                <span className="hero-profile-index">01 / 01</span>
               </div>
 
-              <div>
-                <span>02</span> Artificial Intelligence
+              {/* Profile image from Supabase Storage */}
+              <div className="hero-monogram">
+
+                {settings.profile_image ? (
+                  <img
+                    src={settings.profile_image}
+                    alt={`${name} profile`}
+                    className="hero-profile-image"
+                  />
+                ) : (
+                  <>
+                    MI
+                    <span className="monogram-dot">.</span>
+                  </>
+                )}
+
               </div>
 
-              <div>
-                <span>03</span> Machine Learning
+              {/* Profile name and designation */}
+              <div className="hero-profile-details">
+                <h2>{name}</h2>
+                <p>Computer Science Student</p>
               </div>
 
-              <div>
-                <span>04</span> Web Development
+              <div className="hero-profile-divider" />
+
+              {/* Main areas of interest */}
+              <div className="hero-interest-list">
+
+                <div>
+                  <span>01</span>
+                  <strong>Web Development</strong>
+                  <span>↗</span>
+                </div>
+
+                <div>
+                  <span>02</span>
+                  <strong>Artificial Intelligence</strong>
+                  <span>↗</span>
+                </div>
+
+                <div>
+                  <span>03</span>
+                  <strong>Data Science</strong>
+                  <span>↗</span>
+                </div>
+
               </div>
+
+              <div className="hero-profile-footer">
+                <span>CURIOUS MIND. PRACTICAL BUILDER.</span>
+                <span>2026</span>
+              </div>
+
             </div>
 
-            <div className="profile-label">
-              MY LEARNING FOCUS
+            {/* Floating decorative note */}
+            <div className="hero-floating-note">
+              <span className="floating-note-icon">✳</span>
+              <div>
+                <strong>Always learning</strong>
+                <span>Always building</span>
+              </div>
             </div>
 
           </div>
         </div>
+
+        {/* Scroll indicator */}
+        <div className="hero-scroll-indicator">
+          <span />
+          SCROLL TO EXPLORE
+        </div>
       </section>
 
       {/* =================================================
-          3. ABOUT SECTION
-          Personal introduction aur background information
+          11. ABOUT SECTION
+
+          Dynamic setting:
+          about_description
+
+          Features:
+          - Personal introduction
+          - Education and focus areas
+          - Contact link
       ================================================= */}
 
-      <section className="section about-section" id="about">
+      <section className="about-modern section" id="about">
         <div className="container">
 
-          {/* Section heading */}
-          <div className="section-heading">
-            <span className="eyebrow">GET TO KNOW ME</span>
-
-            <h2>
-              About <span className="text-blue">Me</span>
-            </h2>
-
-            <p>
-              A little introduction about my background and interests.
-            </p>
+          <div className="about-modern-heading">
+            <span className="eyebrow">A LITTLE ABOUT ME</span>
+            <span className="about-section-number">
+              01 — INTRODUCTION
+            </span>
           </div>
 
-          <div className="about-grid">
+          <div className="about-modern-grid">
+
+            {/* About left heading */}
+            <div className="about-modern-title">
+              <h2>
+                Curious by nature.
+                <br />
+                <span>Driven by ideas.</span>
+              </h2>
+
+              <div className="about-modern-mark">
+                MI<span>.</span>
+              </div>
+            </div>
 
             {/* About description */}
-            <div className="about-main">
-              <h3>
-                Interested in turning data into
-                <span className="text-blue"> meaningful insights.</span>
-              </h3>
+            <div className="about-modern-content">
+
+              <p className="about-modern-lead">
+                I'm <strong>{name}</strong>, a Computer Science student
+                passionate about technology and creating useful digital
+                solutions.
+              </p>
 
               <p>{aboutDescription}</p>
-            </div>
 
-            {/* Personal details */}
-            <div className="about-details">
+              {/* Personal information */}
+              <div className="about-modern-facts">
 
-              <div className="detail-item">
-                <span className="detail-label">Name</span>
-                <strong>{name}</strong>
+                <div>
+                  <span>EDUCATION</span>
+                  <strong>BS Computer Science</strong>
+                </div>
+
+                <div>
+                  <span>FOCUS AREAS</span>
+                  <strong>AI · Data Science · Web</strong>
+                </div>
+
+                <div>
+                  <span>BASED IN</span>
+                  <strong>Pakistan</strong>
+                </div>
+
               </div>
 
-              <div className="detail-item">
-                <span className="detail-label">Education</span>
-                <strong>BS Computer Science</strong>
-              </div>
-
-              <div className="detail-item">
-                <span className="detail-label">Primary Interests</span>
-                <strong>Data Science, AI & ML</strong>
-              </div>
-
-              <div className="detail-item">
-                <span className="detail-label">Additional Interest</span>
-                <strong>Web Development</strong>
-              </div>
+              <a href="#contact" className="about-modern-link">
+                Let's work together <span>↗</span>
+              </a>
 
             </div>
           </div>
@@ -309,246 +469,229 @@ async function HomeContent() {
       </section>
 
       {/* =================================================
-          4. SKILLS SECTION
-          Supabase se skills fetch karke category wise display karna
+          12. SKILLS SECTION
+
+          Supabase table:
+          skills
+
+          Features:
+          - Dynamic skill categories
+          - Skill names
+          - Automatically grouped cards
+
+          Add/edit skills through Admin Panel.
       ================================================= */}
 
-      <section className="section" id="skills">
+      <section className="skills-modern section" id="skills">
         <div className="container">
 
-          <div className="section-heading">
-            <span className="eyebrow">WHAT I WORK WITH</span>
+          <div className="skills-modern-heading">
+            <div>
+              <span className="eyebrow">MY TOOLKIT</span>
 
-            <h2>
-              My Technical <span className="text-blue">Skills</span>
-            </h2>
+              <h2>
+                Skills & <span className="text-blue">Technologies.</span>
+              </h2>
 
-            <p>
-              Technologies and concepts I am learning and working with.
-            </p>
+              <p>
+                Tools, technologies and concepts I use while learning
+                and building practical projects.
+              </p>
+            </div>
+
+            <span className="skills-section-index">
+              02 / EXPERTISE
+            </span>
           </div>
 
-          {/* Skill category cards */}
-          <div className="skills-grid">
+          {/* Render skill category cards */}
+          <div className="skills-modern-grid">
 
-            {Object.entries(skillGroups).map(([category, items]) => (
-              <article className="skill-card" key={category}>
+            {Object.entries(skillGroups).map(
+              ([category, items], index) => (
 
-                {/* Category icon */}
-                <div className="skill-icon">
-                  {category === "Data Science"
-                    ? "DS"
-                    : category.toLowerCase().includes("web")
-                      ? "WD"
-                      : category.toLowerCase().includes("ai")
-                        ? "AI"
-                        : "SK"}
-                </div>
+                <article
+                  className="skills-modern-card"
+                  key={category}
+                >
 
-                {/* Category name */}
-                <h3>{category}</h3>
+                  <div className="skills-card-top">
+                    <span className="skills-card-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
 
-                <p>
-                  Skills and technologies I am learning and practicing.
-                </p>
+                    <span className="skills-card-arrow">↗</span>
+                  </div>
 
-                {/* Individual skills */}
-                <div className="skill-tags">
-                  {items.map((skill) => (
-                    <span key={skill.id}>{skill.name}</span>
-                  ))}
-                </div>
+                  <h3>{category}</h3>
 
-              </article>
-            ))}
+                  <p>
+                    Technologies and concepts I am learning and practicing.
+                  </p>
+
+                  <div className="skills-modern-tags">
+                    {items.map((skill) => (
+                      <span key={skill.id}>
+                        {skill.name}
+                      </span>
+                    ))}
+                  </div>
+
+                </article>
+
+              ),
+            )}
 
           </div>
 
-          {/* Message when no skills exist */}
+          {/* Empty state when no skills exist */}
           {skills.length === 0 && (
             <p className="text-center text-secondary">
               Skills will appear here soon.
             </p>
           )}
 
-          <p className="skills-note">
-            Skills represent my current learning and practical experience.
-          </p>
+          <div className="skills-modern-footer">
+            <span>CONTINUOUSLY LEARNING</span>
+            <span>BUILDING SKILLS THROUGH PRACTICE ↗</span>
+          </div>
 
         </div>
       </section>
 
       {/* =================================================
-          5. PROJECTS SECTION
-          Featured projects, images, technologies aur links
+          13. PROJECTS SECTION
+
+          Supabase table:
+          projects
+
+          Features:
+          - Featured projects only
+          - Project images
+          - Categories and status
+          - Technology tags
+          - GitHub and Live Preview links
+
+          Manage projects from Admin Panel.
       ================================================= */}
 
-      <section className="section projects-section" id="projects">
+      <section className="projects-modern section" id="projects">
         <div className="container">
 
-          <div className="section-heading">
-            <span className="eyebrow">MY RECENT WORK</span>
+          <div className="projects-modern-heading">
+            <div>
+              <span className="eyebrow">SELECTED WORK</span>
 
-            <h2>
-              Featured <span className="text-blue">Projects</span>
-            </h2>
+              <h2>
+                Things I've <span className="text-blue">built.</span>
+              </h2>
 
-            <p>
-              Projects I am building and learning from.
-            </p>
+              <p>
+                A collection of projects, experiments and practical
+                solutions I have worked on.
+              </p>
+            </div>
+
+            <span className="projects-index">
+              03 / PORTFOLIO
+            </span>
           </div>
 
-          {/* Projects grid */}
-          <div className="projects-grid">
+          <div className="projects-modern-grid">
 
-            {/* Sirf featured projects show honge */}
             {projects.filter((project) => project.featured).length > 0 ? (
-
               projects
                 .filter((project) => project.featured)
-                .map((project) => (
+                .map((project, index) => (
 
-                  <article className="project-card" key={project.id}>
+                  <article
+                    className="projects-modern-card"
+                    key={project.id}
+                  >
 
-                    {/* Project image from Supabase Storage */}
-                    {project.image_url && (
-                      <div className="project-image">
+                    {/* Project image or placeholder */}
+                    <div className="projects-modern-image">
+
+                      {project.image_url ? (
                         <img
                           src={project.image_url}
                           alt={project.title}
                           loading="lazy"
                         />
+                      ) : (
+                        <div className="project-placeholder">
+                          <span>PROJECT</span>
+                          <strong>
+                            {String(index + 1).padStart(2, "0")}
+                          </strong>
+                        </div>
+                      )}
+
+                      <span className="project-image-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+
+                    </div>
+
+                    {/* Project details */}
+                    <div className="projects-modern-info">
+
+                      <div className="projects-modern-meta">
+                        <span>
+                          {project.category || "DEVELOPMENT"}
+                        </span>
+
+                        <span>
+                          {project.status || "In Progress"}
+                        </span>
                       </div>
-                    )}
 
-                    {/* Project status */}
-                    <div className="project-top">
-                      <span className="project-number">
-                        PROJECT
-                      </span>
+                      <h3>{project.title}</h3>
 
-                      <span className="project-status">
-                        {project.status || "In Progress"}
-                      </span>
+                      <p>{project.description}</p>
+
+                      {/* Project technologies */}
+                      <div className="projects-modern-tags">
+                        {(project.technologies || []).map(
+                          (technology: string) => (
+                            <span key={technology}>
+                              {technology}
+                            </span>
+                          ),
+                        )}
+                      </div>
+
+                      {/* Project external links */}
+                      <div className="projects-modern-links">
+
+                        {project.github_url && (
+                          <a
+                            href={project.github_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            GitHub <span>↗</span>
+                          </a>
+                        )}
+
+                        {project.live_url && (
+                          <a
+                            href={project.live_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Live Preview <span>↗</span>
+                          </a>
+                        )}
+
+                      </div>
                     </div>
-
-                    {/* Project category */}
-                    <span className="project-category">
-                      {project.category}
-                    </span>
-
-                    {/* Project title and description */}
-                    <h3>{project.title}</h3>
-
-                    <p>{project.description}</p>
-
-                    {/* Technologies used in project */}
-                    <div className="project-tags">
-                      {(project.technologies || []).map(
-                        (technology: string) => (
-                          <span key={technology}>
-                            {technology}
-                          </span>
-                        ),
-                      )}
-                    </div>
-
-                    {/* GitHub and Live Demo links */}
-                    <div className="d-flex gap-3 mt-3">
-
-                      {project.github_url && (
-                        <a
-                          href={project.github_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          GitHub <i className="bi bi-arrow-up-right" />
-                        </a>
-                      )}
-
-                      {project.live_url && (
-                        <a
-                          href={project.live_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Live Demo <i className="bi bi-arrow-up-right" />
-                        </a>
-                      )}
-
-                    </div>
-
                   </article>
+
                 ))
-
             ) : (
-
-              /* Message when no featured projects exist */
               <p className="text-secondary">
-                Featured projects will appear here soon.
-              </p>
-
-            )}
-
-          </div>
-        </div>
-      </section>
-
-      {/* =================================================
-          6. EDUCATION SECTION
-          Supabase education table se academic records
-      ================================================= */}
-
-      <section className="section education-section" id="education">
-        <div className="container">
-
-          <div className="section-heading">
-            <span className="eyebrow">MY BACKGROUND</span>
-
-            <h2>
-              Education & <span className="text-blue">Learning</span>
-            </h2>
-
-            <p>
-              My academic journey and current learning direction.
-            </p>
-          </div>
-
-          {/* Education records */}
-          <div className="education-list">
-
-            {education.map((item) => (
-              <div className="education-card" key={item.id}>
-
-                <div className="education-icon">ED</div>
-
-                <div>
-                  <span className="education-label">EDUCATION</span>
-
-                  <h3>{item.degree}</h3>
-
-                  <p>{item.institution}</p>
-
-                  {item.location && <p>{item.location}</p>}
-
-                  {/* Education duration */}
-                  <span className="education-detail">
-                    {item.start_date || ""}
-                    {item.start_date && item.end_date ? " - " : ""}
-                    {item.current ? "Present" : item.end_date || ""}
-                  </span>
-
-                  {/* Additional description */}
-                  {item.description && <p>{item.description}</p>}
-                </div>
-
-              </div>
-            ))}
-
-            {/* Empty state */}
-            {education.length === 0 && (
-              <p className="text-secondary">
-                Education details will appear here soon.
+                Projects will appear here soon.
               </p>
             )}
 
@@ -557,140 +700,409 @@ async function HomeContent() {
       </section>
 
       {/* =================================================
-          7. EXPERIENCE SECTION
-          Work experience aur practical activities
+          14. EDUCATION SECTION
+
+          Supabase table:
+          education
+
+          Features:
+          - Degree
+          - Institution
+          - Dates
+          - Location
+          - Description
+
+          Manage academic records from Admin Panel.
       ================================================= */}
-
-      <section className="section" id="experience">
-        <div className="container">
-
-          <div className="section-heading">
-            <span className="eyebrow">MY JOURNEY</span>
-
-            <h2>
-              Experience & <span className="text-blue">Activities</span>
-            </h2>
-
-            <p>
-              My practical and professional experience.
-            </p>
-          </div>
-
-          {/* Experience records */}
-          <div className="education-list">
-
-            {experience.map((item) => (
-              <div className="education-card" key={item.id}>
-
-                <div className="education-icon">EX</div>
-
-                <div>
-                  <span className="education-label">EXPERIENCE</span>
-
-                  <h3>{item.role}</h3>
-
-                  <p>{item.company}</p>
-
-                  {item.location && <p>{item.location}</p>}
-
-                  {/* Experience duration */}
-                  <span className="education-detail">
-                    {item.start_date || ""}
-                    {item.start_date && item.end_date ? " - " : ""}
-                    {item.current ? "Present" : item.end_date || ""}
-                  </span>
-
-                  {/* Experience description */}
-                  {item.description && <p>{item.description}</p>}
-                </div>
-
-              </div>
-            ))}
-
-            {/* Empty state */}
-            {experience.length === 0 && (
-              <p className="text-secondary">
-                Experience details will appear here soon.
-              </p>
-            )}
-
-          </div>
-        </div>
-      </section>
 
       {/* =================================================
-          8. CONTACT SECTION
-          ContactForm component visitor ka message submit karega
-          Server action message Supabase mein save karega
+          15. EXPERIENCE SECTION
+
+          Supabase table:
+          experience
+
+          Features:
+          - Role
+          - Company
+          - Dates
+          - Location
+          - Description
+
+          Education and Experience share the same timeline layout.
       ================================================= */}
 
-      <section className="section contact-section" id="contact">
+      <section className="journey-modern section" id="education">
         <div className="container">
 
-          {/* Contact section layout */}
-          <div className="contact-grid">
-
-            {/* Left side: Contact introduction */}
-            <div className="contact-info">
-
-              <span className="eyebrow">
-                LET'S CONNECT
-              </span>
+          <div className="journey-modern-heading">
+            <div>
+              <span className="eyebrow">MY BACKGROUND</span>
 
               <h2>
-                Let's build something
-                <span className="text-blue"> amazing.</span>
+                The learning <span className="text-blue">journey.</span>
               </h2>
 
               <p>
-                Have a project, question or collaboration idea?
-                Send me a message. I would love to hear from you.
+                My academic background and practical experiences
+                that continue to shape my growth.
+              </p>
+            </div>
+
+            <span className="journey-index">
+              04 / JOURNEY
+            </span>
+          </div>
+
+          <div className="journey-columns">
+
+            {/* Education timeline */}
+            <div className="journey-column">
+
+              <div className="journey-column-heading">
+                <span className="journey-heading-icon">ED</span>
+                <h3>Education</h3>
+              </div>
+
+              <div className="journey-timeline">
+
+                {education.map((item, index) => (
+                  <article className="journey-item" key={item.id}>
+
+                    <span className="journey-timeline-dot" />
+
+                    <span className="journey-item-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="journey-item-date">
+                      {item.start_date || "Academic Journey"}
+                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.current ? "Present" : item.end_date || ""}
+                    </span>
+
+                    <h4>{item.degree}</h4>
+
+                    <p className="journey-institution">
+                      {item.institution}
+                    </p>
+
+                    {item.location && (
+                      <p className="journey-location">
+                        {item.location}
+                      </p>
+                    )}
+
+                    {item.description && (
+                      <p className="journey-description">
+                        {item.description}
+                      </p>
+                    )}
+
+                  </article>
+                ))}
+
+                {education.length === 0 && (
+                  <p className="text-secondary">
+                    Education details will appear here soon.
+                  </p>
+                )}
+
+              </div>
+            </div>
+
+            {/* Experience timeline */}
+            <div className="journey-column" id="experience">
+
+              <div className="journey-column-heading">
+                <span className="journey-heading-icon">EX</span>
+                <h3>Experience</h3>
+              </div>
+
+              <div className="journey-timeline">
+
+                {experience.map((item, index) => (
+                  <article className="journey-item" key={item.id}>
+
+                    <span className="journey-timeline-dot" />
+
+                    <span className="journey-item-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <span className="journey-item-date">
+                      {item.start_date || "Practical Journey"}
+                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.current ? "Present" : item.end_date || ""}
+                    </span>
+
+                    <h4>{item.role}</h4>
+
+                    <p className="journey-institution">
+                      {item.company}
+                    </p>
+
+                    {item.location && (
+                      <p className="journey-location">
+                        {item.location}
+                      </p>
+                    )}
+
+                    {item.description && (
+                      <p className="journey-description">
+                        {item.description}
+                      </p>
+                    )}
+
+                  </article>
+                ))}
+
+                {experience.length === 0 && (
+                  <p className="text-secondary">
+                    Experience details will appear here soon.
+                  </p>
+                )}
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================
+          16. CONTACT SECTION
+
+          Component:
+          ContactForm.tsx
+
+          Features:
+          - Contact email from Supabase
+          - Location information
+          - Contact form
+          - Existing server action saves messages in Supabase
+
+          IMPORTANT:
+          Do not remove ContactForm component.
+      ================================================= */}
+
+      <section className="contact-modern section" id="contact">
+        <div className="container">
+
+          <div className="contact-modern-heading">
+            <span className="eyebrow">GET IN TOUCH</span>
+            <span className="contact-section-index">
+              05 / CONTACT
+            </span>
+          </div>
+
+          <div className="contact-modern-grid">
+
+            {/* Contact information */}
+            <div className="contact-modern-info">
+
+              <h2>
+                Have an idea?
+                <br />
+                <span>Let's talk.</span>
+              </h2>
+
+              <p className="contact-modern-description">
+                Whether you have a project in mind, want to collaborate,
+                or simply want to connect, my inbox is always open.
               </p>
 
-              {/* Email address from Supabase settings */}
-              {email && (
-                <div className="contact-email">
-                  <i className="bi bi-envelope"></i>
+              <div className="contact-details">
 
-                  <a href={`mailto:${email}`}>
-                    {email}
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    className="contact-detail-item"
+                  >
+                    <span className="contact-detail-icon">✉</span>
+
+                    <span>
+                      <small>EMAIL ME AT</small>
+                      <strong>{email}</strong>
+                    </span>
+
+                    <span className="contact-detail-arrow">↗</span>
                   </a>
+                )}
+
+                <div className="contact-detail-item">
+                  <span className="contact-detail-icon">⌖</span>
+
+                  <span>
+                    <small>LOCATION</small>
+                    <strong>Pakistan</strong>
+                  </span>
                 </div>
+
+              </div>
+
+              <div className="contact-availability">
+                <span className="status-dot" />
+                <span>OPEN TO NEW OPPORTUNITIES</span>
+              </div>
+
+            </div>
+
+            {/* Existing Supabase contact form */}
+            <div className="contact-modern-form">
+
+              <div className="contact-form-heading">
+                <span>01 — SEND A MESSAGE</span>
+                <p>
+                  Tell me a little about what you have in mind.
+                </p>
+              </div>
+
+              <ContactForm />
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================
+          17. FOOTER SECTION
+
+          Dynamic settings:
+          footer_description
+          footer_copyright
+
+          Social links:
+          github_url
+          linkedin_url
+          facebook_url
+          instagram_url
+          twitter_url
+          youtube_url
+
+          Navigation links are also dynamic where configured.
+      ================================================= */}
+
+      <footer className="footer-modern">
+        <div className="container">
+
+          <div className="footer-modern-main">
+
+            {/* Footer brand and description */}
+            <div className="footer-brand">
+
+              <a href="#home" className="footer-logo">
+                {name.split(" ")[0].toLowerCase()}
+                <span>.</span>
+              </a>
+
+              <p>
+                {settings.footer_description ||
+                  "Building, learning and exploring the world of technology, one project at a time."}
+              </p>
+
+            </div>
+
+            {/* Footer navigation */}
+            <div className="footer-navigation">
+
+              <span className="footer-label">EXPLORE</span>
+
+              <a href="#home">
+                {settings.nav_home_label || "Home"}
+              </a>
+
+              <a href="#about">
+                {settings.nav_about_label || "About"}
+              </a>
+
+              <a href="#skills">
+                {settings.nav_skills_label || "Skills"}
+              </a>
+
+              <a href="#projects">
+                {settings.nav_projects_label || "Projects"}
+              </a>
+
+            </div>
+
+            {/* Additional footer links */}
+            <div className="footer-navigation">
+
+              <span className="footer-label">MORE</span>
+
+              <a href="#education">Education</a>
+              <a href="#experience">Experience</a>
+              <a href="#contact">Contact</a>
+
+              {email && (
+                <a href={`mailto:${email}`}>
+                  Email me ↗
+                </a>
               )}
 
             </div>
 
-            {/* Right side: Functional contact form */}
-            {/* ContactForm component handles form submission and feedback */}
-            <ContactForm />
+            {/* Footer contact CTA */}
+            <div className="footer-connect">
+
+              <span className="footer-label">HAVE A PROJECT?</span>
+
+              <h3>
+                Let's create something meaningful.
+              </h3>
+
+              <a
+                href="#contact"
+                className="footer-contact-link"
+              >
+                Get in touch <span>↗</span>
+              </a>
+
+            </div>
+
+            {/* Dynamic social media links */}
+            <div className="footer-social-links">
+
+              {[
+                { label: "GitHub", url: settings.github_url },
+                { label: "LinkedIn", url: settings.linkedin_url },
+                { label: "Facebook", url: settings.facebook_url },
+                { label: "Instagram", url: settings.instagram_url },
+                { label: "Twitter / X", url: settings.twitter_url },
+                { label: "YouTube", url: settings.youtube_url },
+              ]
+                .filter((social) => social.url)
+                .map((social) => (
+
+                  <a
+                    key={social.label}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {social.label} ↗
+                  </a>
+
+                ))}
+
+            </div>
 
           </div>
-        </div>
-      </section>
 
-      {/* =================================================
-          9. FOOTER SECTION
-          Website ka bottom area, copyright aur back-to-top link
-      ================================================= */}
+          {/* Footer copyright and back-to-top */}
+          <div className="footer-modern-bottom">
 
-      <footer className="site-footer">
-        <div className="container footer-content">
+            <p>
+              {settings.footer_copyright ||
+                `© ${new Date().getFullYear()} ${name}. All rights reserved.`}
+            </p>
 
-          {/* Footer logo */}
-          <a href="#home" className="logo">
-            Mubashir<span>.</span>
-          </a>
+            <a href="#home" className="footer-back-top">
+              BACK TO TOP ↑
+            </a>
 
-          {/* Dynamic copyright name */}
-          <p>
-            © 2026 {name}. All rights reserved.
-          </p>
+            <span>DESIGNED WITH PURPOSE.</span>
 
-          {/* Back to top navigation */}
-          <a href="#home" className="back-top">
-            Back to top ↑
-          </a>
-
+          </div>
         </div>
       </footer>
 
@@ -698,10 +1110,15 @@ async function HomeContent() {
   );
 }
 
-// =====================================================
-// MAIN HOME COMPONENT
-// Suspense loading state ke saath homepage render karta hai
-// =====================================================
+// =======================================================
+// 18. MAIN HOME COMPONENT
+//
+// Suspense handles the loading state while HomeContent
+// fetches dynamic data from Supabase.
+//
+// IMPORTANT:
+// Keep this default export for Next.js App Router.
+// =======================================================
 
 export default function Home() {
   return (
