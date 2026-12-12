@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -427,6 +427,7 @@ if (!user) {
                   onChange={updateField}
                 >
                   <option value="IN_PROGRESS">In Progress</option>
+                  <option value="TESTING">Testing</option>
                   <option value="COMPLETED">Completed</option>
                   <option value="PLANNED">Planned</option>
                 </select>
@@ -656,6 +657,7 @@ if (!user) {
                 <option value="ALL">All Statuses</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="IN_PROGRESS">In Progress</option>
+                  <option value="TESTING">Testing</option>
                 <option value="PLANNED">Planned</option>
               </select>
             </div>
@@ -726,7 +728,9 @@ if (!user) {
                       className={`badge ${
                         project.status === "COMPLETED"
                           ? "text-bg-success"
-                          : project.status === "PLANNED"
+                          : project.status === "TESTING"
+                            ? "text-bg-info"
+                            : project.status === "PLANNED"
                             ? "text-bg-secondary"
                             : "text-bg-warning"
                       }`}
@@ -803,3 +807,5 @@ if (!user) {
     </div>
   );
 }
+
+
