@@ -1,6 +1,8 @@
 
 "use server";
 
+
+import { logAdminActivity } from "@/lib/admin-activity";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -66,7 +68,13 @@ export async function createExperience(formData: FormData) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/experience");
+    await logAdminActivity({
+    action: "CREATE",
+    entityType: "experience",
+    entityId: null,
+    description: "Created an experience record",
+  });
+revalidatePath("/admin/experience");
   revalidatePath("/");
 
   return { success: true };
@@ -99,7 +107,13 @@ export async function updateExperience(
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/experience");
+    await logAdminActivity({
+    action: "UPDATE",
+    entityType: "experience",
+    entityId: id,
+    description: "Updated an experience record",
+  });
+revalidatePath("/admin/experience");
   revalidatePath("/");
 
   return { success: true };
@@ -124,7 +138,13 @@ export async function deleteExperience(id: string) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/experience");
+    await logAdminActivity({
+    action: "DELETE",
+    entityType: "experience",
+    entityId: id,
+    description: "Deleted an experience record",
+  });
+revalidatePath("/admin/experience");
   revalidatePath("/");
 
   return { success: true };

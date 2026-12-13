@@ -1,6 +1,8 @@
 
 "use server";
 
+
+import { logAdminActivity } from "@/lib/admin-activity";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -46,7 +48,13 @@ export async function markMessageRead(id: string, isRead: boolean) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/messages");
+    await logAdminActivity({
+    action: isRead ? "MARK_READ" : "MARK_UNREAD",
+    entityType: "message",
+    entityId: id,
+    description: isRead ? "Marked a contact message as read" : "Marked a contact message as unread",
+  });
+revalidatePath("/admin/messages");
 
   return { success: true };
 }
@@ -67,7 +75,13 @@ export async function deleteMessage(id: string) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/messages");
+    await logAdminActivity({
+    action: "DELETE",
+    entityType: "message",
+    entityId: id,
+    description: "Deleted a contact message",
+  });
+revalidatePath("/admin/messages");
 
   return { success: true };
 }

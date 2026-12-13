@@ -1,6 +1,8 @@
 
 "use server";
 
+
+import { logAdminActivity } from "@/lib/admin-activity";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -66,7 +68,13 @@ export async function createEducation(formData: FormData) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/education");
+    await logAdminActivity({
+    action: "CREATE",
+    entityType: "education",
+    entityId: null,
+    description: "Created an education record",
+  });
+revalidatePath("/admin/education");
   revalidatePath("/");
 
   return { success: true };
@@ -99,7 +107,13 @@ export async function updateEducation(
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/education");
+    await logAdminActivity({
+    action: "UPDATE",
+    entityType: "education",
+    entityId: id,
+    description: "Updated an education record",
+  });
+revalidatePath("/admin/education");
   revalidatePath("/");
 
   return { success: true };
@@ -124,7 +138,13 @@ export async function deleteEducation(id: string) {
     return { success: false, error: error.message };
   }
 
-  revalidatePath("/admin/education");
+    await logAdminActivity({
+    action: "DELETE",
+    entityType: "education",
+    entityId: id,
+    description: "Deleted an education record",
+  });
+revalidatePath("/admin/education");
   revalidatePath("/");
 
   return { success: true };

@@ -1,6 +1,8 @@
 
 "use server";
 
+
+import { logAdminActivity } from "@/lib/admin-activity";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -112,7 +114,13 @@ export async function createProject(
     return { success: false, message: insertError.message };
   }
 
-  refreshProjects();
+    await logAdminActivity({
+    action: "CREATE",
+    entityType: "project",
+    entityId: null,
+    description: "Created a project",
+  });
+refreshProjects();
 
   return { success: true, message: "Project created successfully!" };
 }
@@ -148,7 +156,13 @@ export async function updateProject(
     return { success: false, message: updateError.message };
   }
 
-  refreshProjects();
+    await logAdminActivity({
+    action: "UPDATE",
+    entityType: "project",
+    entityId: id,
+    description: "Updated a project",
+  });
+refreshProjects();
 
   return { success: true, message: "Project updated successfully!" };
 }
@@ -173,7 +187,13 @@ export async function deleteProject(id: string): Promise<ActionResult> {
     return { success: false, message: deleteError.message };
   }
 
-  refreshProjects();
+    await logAdminActivity({
+    action: "DELETE",
+    entityType: "project",
+    entityId: id,
+    description: "Deleted a project",
+  });
+refreshProjects();
 
   return { success: true, message: "Project deleted successfully!" };
 }

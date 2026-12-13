@@ -1,6 +1,8 @@
 
 "use server";
 
+
+import { logAdminActivity } from "@/lib/admin-activity";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -61,7 +63,13 @@ export async function createSkill(formData: FormData) {
     };
   }
 
-  revalidatePath("/admin/skills");
+    await logAdminActivity({
+    action: "CREATE",
+    entityType: "skill",
+    entityId: null,
+    description: "Created a skill",
+  });
+revalidatePath("/admin/skills");
   revalidatePath("/");
 
   return { success: true };
@@ -90,7 +98,13 @@ export async function updateSkill(id: string, formData: FormData) {
     };
   }
 
-  revalidatePath("/admin/skills");
+    await logAdminActivity({
+    action: "UPDATE",
+    entityType: "skill",
+    entityId: id,
+    description: "Updated a skill",
+  });
+revalidatePath("/admin/skills");
   revalidatePath("/");
 
   return { success: true };
@@ -118,7 +132,13 @@ export async function deleteSkill(id: string) {
     };
   }
 
-  revalidatePath("/admin/skills");
+    await logAdminActivity({
+    action: "DELETE",
+    entityType: "skill",
+    entityId: id,
+    description: "Deleted a skill",
+  });
+revalidatePath("/admin/skills");
   revalidatePath("/");
 
   return { success: true };

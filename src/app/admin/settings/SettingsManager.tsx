@@ -1,6 +1,7 @@
 
 "use client";
 import MediaUploader from "./MediaUploader";
+import QuickSettings from "./QuickSettings";
 import { useMemo, useState, useTransition } from "react";
 import {
   createSetting,
@@ -259,6 +260,18 @@ export default function SettingsManager({
         </div>
       )}
 
+      <QuickSettings initialSettings={settings} />
+
+      <details className="settings-advanced-details">
+        <summary className="settings-advanced-summary">
+          <span>
+            <i className="bi bi-tools me-2"></i>
+            Advanced Settings &amp; Database Tools
+          </span>
+          <span className="settings-advanced-hint">Custom settings, media and database records</span>
+          <i className="bi bi-chevron-down settings-advanced-chevron"></i>
+        </summary>
+        <div className="settings-advanced-content">
       <div className="row g-4">
 
         {/* Left Column */}
@@ -490,6 +503,8 @@ export default function SettingsManager({
 
         </div>
       </div>
+        </div>
+      </details>
     </div>
   );
 }

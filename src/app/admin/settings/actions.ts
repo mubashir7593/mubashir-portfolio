@@ -1,6 +1,6 @@
+﻿"use server";
 
-"use server";
-
+import { logAdminActivity } from "@/lib/admin-activity";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -57,9 +57,14 @@ export async function createSetting(formData: FormData) {
     updated_at: new Date().toISOString(),
   });
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+  if (error) return { success: false, error: error.message };
+
+  await logAdminActivity({
+    action: "CREATE",
+    entityType: "setting",
+    entityId: null,
+    description: `Created setting "${key}" with value: "${value.slice(0, 120)}"`,
+  });
 
   revalidatePath("/admin/settings");
   revalidatePath("/");
@@ -76,6 +81,12 @@ export async function updateSetting(id: string, formData: FormData) {
   if (!id || !key || !value) {
     return { success: false, error: "All fields are required." };
   }
+
+  const { data: currentSetting } = await supabase
+    .from("site_settings")
+    .select("key, value")
+    .eq("id", id)
+    .maybeSingle();
 
   const { data: existing } = await supabase
     .from("site_settings")
@@ -100,9 +111,17 @@ export async function updateSetting(id: string, formData: FormData) {
     })
     .eq("id", id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+  if (error) return { success: false, error: error.message };
+
+  const oldKey = currentSetting?.key || key;
+  const oldValue = currentSetting?.value || "";
+
+  await logAdminActivity({
+    action: "UPDATE",
+    entityType: "setting",
+    entityId: id,
+    description: `Updated "${oldKey}". Previous value: "${oldValue.slice(0, 80)}" | New value: "${value.slice(0, 80)}"`,
+  });
 
   revalidatePath("/admin/settings");
   revalidatePath("/");
@@ -117,14 +136,25 @@ export async function deleteSetting(id: string) {
     return { success: false, error: "Invalid setting ID." };
   }
 
+  const { data: deletedSetting } = await supabase
+    .from("site_settings")
+    .select("key, value")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("site_settings")
     .delete()
     .eq("id", id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+  if (error) return { success: false, error: error.message };
+
+  await logAdminActivity({
+    action: "DELETE",
+    entityType: "setting",
+    entityId: id,
+    description: `Deleted setting "${deletedSetting?.key || id}". Previous value: "${(deletedSetting?.value || "").slice(0, 80)}"`,
+  });
 
   revalidatePath("/admin/settings");
   revalidatePath("/");
@@ -132,62 +162,51 @@ export async function deleteSetting(id: string) {
   return { success: true };
 }
 
-// Save uploaded media URL in site_settings
-export async function saveMediaSetting(
-  key: string,
-  value: string
-) {
+export async function saveMediaSetting(key: string, value: string) {
   const supabase = await getAdminSupabase();
 
   const allowedKeys = ["profile_image", "resume_url"];
 
   if (!allowedKeys.includes(key)) {
-    return {
-      success: false,
-      error: "Invalid media setting.",
-    };
+    return { success: false, error: "Invalid media setting." };
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
   if (!supabaseUrl) {
-    return {
-      success: false,
-      error: "Supabase URL is not configured.",
-    };
+    return { success: false, error: "Supabase URL is not configured." };
   }
 
   const allowedPrefix =
     `${supabaseUrl}/storage/v1/object/public/portfolio-images/`;
 
-  if (
-    !value ||
-    !value.startsWith(allowedPrefix) ||
-    value.includes("..")
-  ) {
-    return {
-      success: false,
-      error: "Invalid portfolio storage URL.",
-    };
+  if (!value || !value.startsWith(allowedPrefix) || value.includes("..")) {
+    return { success: false, error: "Invalid portfolio storage URL." };
   }
 
-  const { error } = await supabase
+  const { data: previousMedia } = await supabase
     .from("site_settings")
-    .upsert(
-      {
-        key,
-        value,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "key" }
-    );
+    .select("value")
+    .eq("key", key)
+    .maybeSingle();
 
-  if (error) {
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
+  const { error } = await supabase.from("site_settings").upsert(
+    {
+      key,
+      value,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" }
+  );
+
+  if (error) return { success: false, error: error.message };
+
+  await logAdminActivity({
+    action: "UPLOAD",
+    entityType: "media",
+    entityId: null,
+    description: `Updated media setting "${key}". Previous value: "${(previousMedia?.value || "None").slice(0, 80)}"`,
+  });
 
   revalidatePath("/admin/settings");
   revalidatePath("/");
