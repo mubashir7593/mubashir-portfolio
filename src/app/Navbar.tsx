@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -25,12 +25,11 @@ export default function Navbar({
   const brandName = siteName.trim() || "Muhammad Mubashir Irshad";
 
   const navItems = [
-    { label: navLabels.home || "Home", href: "/", icon: "bi-house-door" },
-    { label: navLabels.about || "About", href: "/#about", icon: "bi-person" },
-    { label: navLabels.skills || "Skills", href: "/#skills", icon: "bi-code-slash" },
-    { label: navLabels.projects || "Projects", href: "/#projects", icon: "bi-grid" },
-    { label: navLabels.education || "Education", href: "/#education", icon: "bi-mortarboard" },
-    { label: navLabels.experience || "Experience", href: "/#experience", icon: "bi-briefcase" },
+    { label: navLabels.home || "Home", href: "/#home" },
+    { label: navLabels.about || "About", href: "/#about" },
+    { label: navLabels.skills || "Skills", href: "/#skills" },
+    { label: "Journey", href: "/#journey" },
+    { label: navLabels.projects || "Projects", href: "/#projects" },
   ];
 
   return (
@@ -45,13 +44,22 @@ export default function Navbar({
         </Link>
 
         <div className={`modern-nav-links ${menuOpen ? "menu-open" : ""}`}>
-          {navItems.map((item) => (
+          {navItems.map((item, index) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
             >
-                       <i className={`bi ${item.icon}`} aria-hidden="true" />
+              <i
+                className={`bi ${
+                  index === 0
+                    ? "bi-house-door"
+                    : index === 1
+                      ? "bi-person"
+                      : "bi-grid"
+                }`}
+                aria-hidden="true"
+              />
               <span>{item.label}</span>
             </Link>
           ))}

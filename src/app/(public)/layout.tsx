@@ -1,4 +1,4 @@
-﻿
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -75,7 +75,7 @@ async function PublicLayoutContent({
             {/* Footer brand and description */}
             <div className="footer-brand">
 
-              <a href="/" className="footer-logo">
+              <a href="/#home" className="footer-logo">
                 {name.split(" ")[0].toLowerCase()}
                 <span>.</span>
               </a>
@@ -92,7 +92,7 @@ async function PublicLayoutContent({
 
               <span className="footer-label">EXPLORE</span>
 
-              <a href="/">
+              <a href="/#home">
                 {settings.nav_home_label || "Home"}
               </a>
 
@@ -100,7 +100,7 @@ async function PublicLayoutContent({
                 {settings.nav_about_label || "About"}
               </a>
 
-              <a href="/#skills">
+              <a href="/about#skills">
                 {settings.nav_skills_label || "Skills"}
               </a>
 
@@ -115,9 +115,9 @@ async function PublicLayoutContent({
 
               <span className="footer-label">MORE</span>
 
-              <a href="/#education">Education</a>
+              <a href="/about#education">Education</a>
 
-              <a href="/#experience">Experience</a>
+              <a href="/about#experience">Experience</a>
 
               <a href="/#contact">Contact</a>
 
@@ -196,7 +196,7 @@ async function PublicLayoutContent({
                 `© ${new Date().getFullYear()} ${name}. All rights reserved.`}
             </p>
 
-            <a href="/" className="footer-back-top">
+            <a href="/#home" className="footer-back-top">
               BACK TO TOP <i className="bi bi-arrow-up" aria-hidden="true" />
             </a>
 
