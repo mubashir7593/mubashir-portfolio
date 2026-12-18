@@ -1,6 +1,4 @@
-
 "use server";
-
 
 import { logAdminActivity } from "@/lib/admin-activity";
 import { revalidatePath } from "next/cache";
@@ -36,9 +34,15 @@ async function getAdminClient() {
   return { supabase, error: null };
 }
 
+function parseLines(value: FormDataEntryValue | null): string[] {
+  return String(value || "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function getProjectData(formData: FormData) {
   const title = String(formData.get("title") || "").trim();
-
   const slugInput = String(formData.get("slug") || "").trim();
 
   const slug = (slugInput || title)
@@ -49,9 +53,13 @@ function getProjectData(formData: FormData) {
     .replace(/^-|-$/g, "");
 
   const technologies = String(formData.get("technologies") || "")
-    .split(/[, \n]+/)
+    .split(/[,;\r\n]+/)
     .map((item) => item.trim())
     .filter(Boolean);
+
+  const visibility = String(
+    formData.get("visibility") || "PUBLISHED"
+  ).toUpperCase();
 
   return {
     title,
@@ -65,6 +73,22 @@ function getProjectData(formData: FormData) {
     status: String(formData.get("status") || "IN_PROGRESS"),
     featured: formData.get("featured") === "true",
     sort_order: Number(formData.get("sort_order") || 0),
+
+    overview: String(formData.get("overview") || "").trim() || null,
+    problem_statement:
+      String(formData.get("problem_statement") || "").trim() || null,
+    solution: String(formData.get("solution") || "").trim() || null,
+    key_features: parseLines(formData.get("key_features")),
+    how_it_works:
+      String(formData.get("how_it_works") || "").trim() || null,
+    how_to_use:
+      String(formData.get("how_to_use") || "").trim() || null,
+    installation_guide:
+      String(formData.get("installation_guide") || "").trim() || null,
+    future_improvements:
+      String(formData.get("future_improvements") || "").trim() || null,
+    screenshots: parseLines(formData.get("screenshots")),
+    visibility,
   };
 }
 
@@ -82,12 +106,21 @@ function validateProject(project: ReturnType<typeof getProjectData>) {
     return "Sort order must be a valid number.";
   }
 
+  if (!["PUBLISHED", "DRAFT"].includes(project.visibility)) {
+    return "Invalid project visibility.";
+  }
+
   return null;
 }
 
-function refreshProjects() {
+function refreshProjects(slug?: string) {
   revalidatePath("/admin/projects");
   revalidatePath("/");
+  revalidatePath("/projects");
+
+  if (slug) {
+    revalidatePath(`/projects/${slug}`);
+  }
 }
 
 export async function createProject(
@@ -106,23 +139,29 @@ export async function createProject(
     return { success: false, message: validationError };
   }
 
-  const { error: insertError } = await supabase
+  const { data, error: insertError } = await supabase
     .from("projects")
-    .insert(project);
+    .insert(project)
+    .select("id")
+    .single();
 
   if (insertError) {
     return { success: false, message: insertError.message };
   }
 
-    await logAdminActivity({
+  await logAdminActivity({
     action: "CREATE",
     entityType: "project",
-    entityId: null,
-    description: "Created a project",
+    entityId: data?.id || null,
+    description: `Created project: ${project.title}`,
   });
-refreshProjects();
 
-  return { success: true, message: "Project created successfully!" };
+  refreshProjects(project.slug);
+
+  return {
+    success: true,
+    message: "Project created successfully!",
+  };
 }
 
 export async function updateProject(
@@ -156,15 +195,19 @@ export async function updateProject(
     return { success: false, message: updateError.message };
   }
 
-    await logAdminActivity({
+  await logAdminActivity({
     action: "UPDATE",
     entityType: "project",
     entityId: id,
-    description: "Updated a project",
+    description: `Updated project: ${project.title}`,
   });
-refreshProjects();
 
-  return { success: true, message: "Project updated successfully!" };
+  refreshProjects(project.slug);
+
+  return {
+    success: true,
+    message: "Project updated successfully!",
+  };
 }
 
 export async function deleteProject(id: string): Promise<ActionResult> {
@@ -178,6 +221,12 @@ export async function deleteProject(id: string): Promise<ActionResult> {
     return { success: false, message: "Project ID is missing." };
   }
 
+  const { data: existing } = await supabase
+    .from("projects")
+    .select("title, slug")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error: deleteError } = await supabase
     .from("projects")
     .delete()
@@ -187,13 +236,17 @@ export async function deleteProject(id: string): Promise<ActionResult> {
     return { success: false, message: deleteError.message };
   }
 
-    await logAdminActivity({
+  await logAdminActivity({
     action: "DELETE",
     entityType: "project",
     entityId: id,
-    description: "Deleted a project",
+    description: `Deleted project: ${existing?.title || id}`,
   });
-refreshProjects();
 
-  return { success: true, message: "Project deleted successfully!" };
+  refreshProjects(existing?.slug || undefined);
+
+  return {
+    success: true,
+    message: "Project deleted successfully!",
+  };
 }

@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+﻿import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ProjectsFilter from "./ProjectsFilter";
 
@@ -9,10 +9,11 @@ export default async function ProjectsPage() {
 
   const supabase = await createClient();
 
-  const { data: projects } = await supabase
+  const { data: projects, error } = await supabase
     .from("projects")
     .select("*")
-    .order("sort_order")
+    .eq("visibility", "PUBLISHED")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   return (
@@ -26,15 +27,20 @@ export default async function ProjectsPage() {
                 Things I've <span className="text-blue">built.</span>
               </h2>
               <p>
-                A collection of projects, experiments and practical
-                solutions I have worked on.
+                Explore my projects, technologies, practical solutions
+                and the work behind every idea.
               </p>
             </div>
-
             <span className="projects-index">PORTFOLIO / PROJECTS</span>
           </div>
 
-          <ProjectsFilter projects={projects || []} />
+          {error ? (
+            <p className="alert alert-warning">
+              Projects could not be loaded right now.
+            </p>
+          ) : (
+            <ProjectsFilter projects={projects || []} />
+          )}
         </div>
       </section>
     </main>
