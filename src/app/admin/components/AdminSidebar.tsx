@@ -1,5 +1,4 @@
-
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -9,11 +8,13 @@ import { logout } from "../actions";
 const links = [
   { name: "Overview", href: "/admin", icon: "bi-grid" },
   { name: "Projects", href: "/admin/projects", icon: "bi-folder" },
+  { name: "Testimonials", href: "/admin/testimonials", icon: "bi-chat-quote" },
   { name: "Skills", href: "/admin/skills", icon: "bi-stars" },
   { name: "Education", href: "/admin/education", icon: "bi-mortarboard" },
   { name: "Experience", href: "/admin/experience", icon: "bi-briefcase" },
   { name: "Messages", href: "/admin/messages", icon: "bi-envelope" },
   { name: "Analytics", href: "/admin/analytics", icon: "bi-graph-up-arrow" },
+  { name: "Media Library", href: "/admin/media", icon: "bi-images" },
   { name: "Activity Logs", href: "/admin/activity", icon: "bi-clock-history" },
   { name: "Security Center", href: "/admin/security", icon: "bi-shield-lock" },
   { name: "Settings", href: "/admin/settings", icon: "bi-gear" },
@@ -108,3 +109,4 @@ export default function AdminSidebar({
     </>
   );
 }
+

@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+﻿import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ProjectsFilter from "./projects/ProjectsFilter";
 import ContactForm from "../ContactForm";
@@ -16,12 +16,19 @@ export default async function HomePage() {
     skillsResult,
     educationResult,
     experienceResult,
+    testimonialsResult,
   ] = await Promise.all([
     supabase.from("site_settings").select("*"),
     supabase.from("projects").select("*").order("sort_order").order("created_at", { ascending: false }),
     supabase.from("skills").select("*").order("sort_order"),
     supabase.from("education").select("*").order("sort_order"),
     supabase.from("experience").select("*").order("sort_order"),
+    supabase
+      .from("testimonials")
+      .select("*")
+      .eq("visibility", "PUBLISHED")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false }),
   ]);
 
   const settings = (settingsResult.data || []).reduce(
@@ -44,6 +51,7 @@ export default async function HomePage() {
   const skills = skillsResult.data || [];
   const education = educationResult.data || [];
   const experience = experienceResult.data || [];
+  const testimonials = testimonialsResult.data || [];
 
   const skillGroups = skills.reduce<Record<string, typeof skills>>(
     (groups, skill) => {
@@ -98,7 +106,7 @@ export default async function HomePage() {
 
             <div className="hero-modern-bottom">
               <span>BASED IN PAKISTAN</span>
-              <span>INTERESTED IN AI · DATA · WEB</span>
+              <span>INTERESTED IN AI Â· DATA Â· WEB</span>
             </div>
           </div>
 
@@ -195,7 +203,7 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <span>FOCUS AREAS</span>
-                  <strong>AI · Data Science · Web</strong>
+                  <strong>AI Â· Data Science Â· Web</strong>
                 </div>
                 <div>
                   <span>BASED IN</span>
@@ -276,7 +284,7 @@ export default async function HomePage() {
                     <span className="journey-item-number">{String(index + 1).padStart(2, "0")}</span>
                     <span className="journey-item-date">
                       {item.start_date || "Academic Journey"}
-                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.start_date && item.end_date ? " â€” " : ""}
                       {item.current ? "Present" : item.end_date || ""}
                     </span>
                     <h4>{item.degree}</h4>
@@ -307,7 +315,7 @@ export default async function HomePage() {
                     <span className="journey-item-number">{String(index + 1).padStart(2, "0")}</span>
                     <span className="journey-item-date">
                       {item.start_date || "Practical Journey"}
-                      {item.start_date && item.end_date ? " — " : ""}
+                      {item.start_date && item.end_date ? " â€” " : ""}
                       {item.current ? "Present" : item.end_date || ""}
                     </span>
                     <h4>{item.role}</h4>
@@ -341,6 +349,62 @@ export default async function HomePage() {
           <ProjectsFilter projects={projects} />
         </div>
       </section>
+
+      {/* TESTIMONIALS */}
+      {testimonials.length > 0 && (
+        <section className="testimonials-modern section" id="testimonials">
+          <div className="container">
+            <div className="testimonials-modern-heading">
+              <div>
+                <p className="hero-overline">CLIENT FEEDBACK</p>
+                <h2>Words from <span className="text-blue">people.</span></h2>
+                <p>Feedback and experiences shared by people I have worked with.</p>
+              </div>
+              <span className="projects-index">FEEDBACK / 01</span>
+            </div>
+
+            <div className="testimonials-modern-grid">
+              {testimonials.map((item) => (
+                <article className="testimonial-modern-card" key={item.id}>
+                  <div className="testimonial-modern-top">
+                    <span className="testimonial-modern-quote">“</span>
+                    <span className="testimonial-modern-rating" aria-label={`${item.rating} out of 5 stars`}>
+                      {"★".repeat(item.rating)}
+                      <span>{"☆".repeat(5 - item.rating)}</span>
+                    </span>
+                  </div>
+
+                  <p className="testimonial-modern-content">{item.content}</p>
+
+                  <div className="testimonial-modern-person">
+                    {item.avatar_url ? (
+                      <img
+                        src={item.avatar_url}
+                        alt={item.client_name}
+                        className="testimonial-modern-avatar"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="testimonial-modern-avatar testimonial-modern-initial">
+                        {item.client_name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+
+                    <div>
+                      <h3>{item.client_name}</h3>
+                      {(item.client_role || item.company) && (
+                        <p>
+                          {[item.client_role, item.company].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CONTACT */}
       <section className="contact-modern section" id="contact">
