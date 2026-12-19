@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "../Navbar";
+import AnalyticsTracker from "./AnalyticsTracker";
 
 // Public website ka shared layout.
 // Is layout mein Navbar aur Footer har public page par show honge.
@@ -42,6 +43,8 @@ async function PublicLayoutContent({
       {/* =========================================
           1. SHARED NAVBAR
           ========================================= */}
+
+      <AnalyticsTracker />
 
       <Navbar
         siteName={name}

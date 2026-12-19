@@ -13,6 +13,7 @@ const links = [
   { name: "Education", href: "/admin/education", icon: "bi-mortarboard" },
   { name: "Experience", href: "/admin/experience", icon: "bi-briefcase" },
   { name: "Messages", href: "/admin/messages", icon: "bi-envelope" },
+  { name: "Analytics", href: "/admin/analytics", icon: "bi-graph-up-arrow" },
   { name: "Activity Logs", href: "/admin/activity", icon: "bi-clock-history" },
   { name: "Security Center", href: "/admin/security", icon: "bi-shield-lock" },
   { name: "Settings", href: "/admin/settings", icon: "bi-gear" },
